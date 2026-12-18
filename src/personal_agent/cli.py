@@ -1,4 +1,4 @@
-"""Command-line interface (`pagent`) for daily personal assistant & oral script workflows."""
+"""Command-line interface (`pagent`) for local Web Workbench, Oral Studio, and LLM-Wiki."""
 
 from __future__ import annotations
 
@@ -6,17 +6,20 @@ import argparse
 import sys
 from pathlib import Path
 
+from .llm import LLMClient, LLMConfig
 from .oral.evolver import OralStyleEvolver
 from .oral.profiler import OralVoiceProfiler
 from .oral.writer import OralScriptWriter
 from .runtime.engine import PersonalSuperAgentRuntime
+from .settings import SettingsStore
+from .web.server import run_web_server
 from .wiki.ops import WikiEngine
 
 
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="pagent",
-        description="全场景个人 AI 助手命令行（LLM-Wiki + 个人风格口播生成 + Super-agent 双层路由）",
+        description="全场景个人 AI 助手命令行与本地可视化工作台（LLM-Wiki + 个人风格口播生成 + Super-agent 双层路由）",
     )
     parser.add_argument(
         "--vault",
@@ -24,6 +27,13 @@ def build_parser() -> argparse.ArgumentParser:
         help="个人 LLM-Wiki 知识库目录路径（默认 ./vault）",
     )
     sub = parser.add_subparsers(dest="command", required=True)
+
+    # 0. web / serve (Local Frontend Workbench)
+    for cmd_name in ("web", "serve"):
+        p_web = sub.add_parser(cmd_name, help="启动本地可视化前端工作台（口播工作台 + 对话工单台 + 双链知识库）")
+        p_web.add_argument("--host", default="127.0.0.1", help="监听地址（默认 127.0.0.1 仅本机安全访问）")
+        p_web.add_argument("--port", type=int, default=8765, help="监听端口（默认 8765）")
+        p_web.add_argument("--open", action="store_true", help="启动后自动打开系统默认浏览器")
 
     # 1. oral-ingest
     p_ingest_oral = sub.add_parser("oral-ingest", help="上传历史口播稿/参考文档并更新个人表达声纹档案")
@@ -40,7 +50,7 @@ def build_parser() -> argparse.ArgumentParser:
     p_draft = sub.add_parser("oral-draft", help="给定主题，按你的个人风格与知识库生成专属口播稿")
     p_draft.add_argument("topic", help="本期口播主题")
     p_draft.add_argument("--minutes", type=float, default=2.5, help="目标口播时长（分钟，默认 2.5）")
-    p_draft.add_argument("--cpm", type=int, default=220, help="每分钟口播字数（默认 220 字/分）")
+    p_draft.add_argument("--cpm", type=int, default=0, help="每分钟口播字数（默认读取设置或 220 字/分）")
 
     # 3. oral-evolve
     p_evolve = sub.add_parser("oral-evolve", help="对比 AI 初稿与你录制前的修改定稿，自动进化风格规则")
@@ -72,11 +82,18 @@ def main(argv: list[str] | None = None) -> int:
     args = build_parser().parse_args(argv)
     vault_root = Path(args.vault).resolve()
 
+    if args.command in ("web", "serve"):
+        run_web_server(vault_root=vault_root, host=args.host, port=args.port, open_browser=args.open)
+        return 0
+
+    settings = SettingsStore.default_for_vault(vault_root).load()
+    worker_llm = LLMClient(LLMConfig.from_settings(settings, role="worker"))
+
     if args.command == "oral-ingest":
         src = Path(args.file)
         text = src.read_text(encoding="utf-8")
         title = args.title or src.stem
-        profiler = OralVoiceProfiler(vault_root)
+        profiler = OralVoiceProfiler(vault_root, llm=worker_llm)
         saved_path, metrics = profiler.ingest_sample(title=title, raw_text=text, source_role=args.role)
         print(f"[已归档样本] {saved_path.relative_to(vault_root)}")
         print(
@@ -87,8 +104,9 @@ def main(argv: list[str] | None = None) -> int:
         return 0
 
     if args.command == "oral-draft":
-        writer = OralScriptWriter(vault_root)
-        bundle = writer.generate_script(topic=args.topic, duration_minutes=args.minutes, chars_per_minute=args.cpm)
+        cpm = args.cpm if args.cpm > 0 else settings.speaking_cpm
+        writer = OralScriptWriter(vault_root, llm=worker_llm)
+        bundle = writer.generate_script(topic=args.topic, duration_minutes=args.minutes, chars_per_minute=cpm)
         print(f"[IM 100词预览卡] {bundle.outline_card}\n")
         print(f"[已生成多版本口播稿] {bundle.output_path.relative_to(vault_root)}")
         print(f"[自检结果] 约 {bundle.audit.estimated_seconds} 秒（{bundle.audit.char_count} 字）| 通过上口度检查: {bundle.audit.passed}")
@@ -105,14 +123,14 @@ def main(argv: list[str] | None = None) -> int:
         return 0
 
     if args.command == "capture":
-        wiki = WikiEngine(vault_root)
+        wiki = WikiEngine(vault_root, llm=worker_llm)
         saved = wiki.capture_fragment(args.kind, args.text, actor="human")
         print(f"[已记录] {saved.relative_to(vault_root)}")
         return 0
 
     if args.command == "ingest-article":
         src = Path(args.file)
-        wiki = WikiEngine(vault_root)
+        wiki = WikiEngine(vault_root, llm=worker_llm)
         saved = wiki.ingest_article(
             title=args.title or src.stem,
             raw_content=src.read_text(encoding="utf-8"),
@@ -122,13 +140,13 @@ def main(argv: list[str] | None = None) -> int:
         return 0
 
     if args.command == "lint":
-        wiki = WikiEngine(vault_root)
+        wiki = WikiEngine(vault_root, llm=worker_llm)
         report = wiki.lint_vault()
         print(report.markdown_summary)
         return 0
 
     if args.command == "nudge":
-        runtime = PersonalSuperAgentRuntime(vault_root)
+        runtime = PersonalSuperAgentRuntime(vault_root, proactive_mode=settings.proactive_mode, llm=worker_llm)
         notice = runtime.build_daily_unread_nudge() if args.mode == "unread" else runtime.build_self_persuasion_nudge()
         print(notice.message if notice else "当前暂无待推送内容。")
         return 0

@@ -1,0 +1,444 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Personal Super-Agent · 本地个人助手工作台</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- 顶部状态与主导航 -->
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-mark">PA</span>
+        <div>
+          <h1 class="brand-title">Personal Super-Agent</h1>
+          <p class="brand-sub">口播声纹引擎 · LLM-Wiki 双链库 · 双层低打扰运行时</p>
+        </div>
+      </div>
+
+      <nav class="main-nav" role="tablist">
+        <button class="nav-tab active" data-view="oral" type="button">口播创作台</button>
+        <button class="nav-tab" data-view="console" type="button">全双工对话与工单</button>
+        <button class="nav-tab" data-view="wiki" type="button">双链知识库与速记</button>
+        <button class="nav-tab" data-view="settings" type="button">模型与系统设置</button>
+      </nav>
+
+      <div class="topbar-actions">
+        <span id="llm-mode-badge" class="badge badge-neutral">检测模型状态...</span>
+        <button id="theme-toggle-btn" class="btn btn-ghost btn-sm" type="button" title="切换亮色/暗色主题">切换主题</button>
+      </div>
+    </header>
+
+    <!-- 顶部核心资产指标概览条 -->
+    <section class="metrics-strip">
+      <div class="metric-item">
+        <span class="metric-label">个人声纹等级</span>
+        <strong id="stat-voice-tier" class="metric-val">emerging</strong>
+        <span id="stat-voice-samples" class="metric-sub">1 篇原声样本</span>
+      </div>
+      <div class="metric-item">
+        <span class="metric-label">已产出脚本</span>
+        <strong id="stat-scripts" class="metric-val">0</strong>
+        <span class="metric-sub">多版本同步归档</span>
+      </div>
+      <div class="metric-item">
+        <span class="metric-label">待消化未读收藏</span>
+        <strong id="stat-unread" class="metric-val">0</strong>
+        <span class="metric-sub">status: unread</span>
+      </div>
+      <div class="metric-item">
+        <span class="metric-label">原创灵感 / 原则</span>
+        <strong id="stat-ideas-principles" class="metric-val">0 / 0</strong>
+        <span class="metric-sub">ideas 人工保护区</span>
+      </div>
+      <div class="metric-item">
+        <span class="metric-label">订阅直通省流</span>
+        <strong id="stat-passthrough" class="metric-val">0 次</strong>
+        <span id="stat-router-evals" class="metric-sub">Router 评估 0 次</span>
+      </div>
+    </section>
+
+    <!-- ==================== 视图 1：口播创作台 ==================== -->
+    <main id="view-oral" class="view-panel active">
+      <div class="layout-two-col">
+        <!-- 左栏：上传样本学风格 + 声纹档案 + 历史脚本 -->
+        <aside class="side-stack">
+          <section class="card">
+            <div class="card-header">
+              <h2>1. 上传文档提取个人表达风格</h2>
+              <span class="badge badge-info">写入侧提炼</span>
+            </div>
+            <div class="card-body stack-sm">
+              <div class="row-between">
+                <label class="file-upload-btn">
+                  选择本地文稿 (.md/.txt)
+                  <input id="oral-file-input" type="file" accept=".md,.txt" hidden />
+                </label>
+                <select id="oral-sample-role" class="input-select" style="width: 175px;">
+                  <option value="self">本人原稿（学声纹+立场）</option>
+                  <option value="reference">外部参考稿（仅学结构）</option>
+                </select>
+              </div>
+              <input id="oral-sample-title" class="input-text" type="text" placeholder="样本标题（选填，上传文件自动带入）" />
+              <textarea id="oral-sample-content" class="input-textarea" rows="5" placeholder="粘贴你过去满意的口播逐字稿、录音转写稿或参考文章……系统将自动统计气口句长、短句比例、口头连接词并更新声纹库。"></textarea>
+              <button id="oral-ingest-btn" class="btn btn-primary full-width" type="button">入库并更新个人声纹画像</button>
+              <div id="oral-ingest-result" class="notice-box hidden"></div>
+            </div>
+          </section>
+
+          <section class="card">
+            <div class="card-header">
+              <h2>当前个人声纹画像</h2>
+              <div class="btn-group">
+                <button id="voice-tab-style" class="chip active" type="button">声纹规则</button>
+                <button id="voice-tab-pairs" class="chip" type="button">原声对照集</button>
+              </div>
+            </div>
+            <div class="card-body stack-sm">
+              <textarea id="voice-profile-editor" class="input-textarea mono-sm" rows="9"></textarea>
+              <div class="row-end">
+                <button id="save-voice-profile-btn" class="btn btn-secondary btn-sm" type="button">保存声纹微调</button>
+              </div>
+            </div>
+          </section>
+
+          <section class="card">
+            <div class="card-header">
+              <h2>已生成的口播脚本</h2>
+              <span class="muted-xs">点击加载继续打磨</span>
+            </div>
+            <div id="oral-scripts-list" class="list-compact"></div>
+          </section>
+        </aside>
+
+        <!-- 右主栏：输入主题出稿 + 三版本切换 + 提词器 + 定稿 Diff 进化 -->
+        <section class="main-stack">
+          <div class="card">
+            <div class="card-header">
+              <h2>2. 输入主题 -> 生成属于你自己的口播内容</h2>
+              <span class="muted-xs">自动串联你的个人笔记 + 剔除 AI 套话</span>
+            </div>
+            <div class="card-body stack-md">
+              <div class="quick-chips">
+                <span class="muted-xs">示例主题：</span>
+                <button class="chip topic-preset" type="button" data-topic="为什么普通人做时间管理总是三天打鱼两天晒网">时间管理反内耗</button>
+                <button class="chip topic-preset" type="button" data-topic="为什么收藏了一堆干货文章，最后却什么都没记住">治好收藏夹吃灰</button>
+                <button class="chip topic-preset" type="button" data-topic="自己搭个人 AI 助手为什么别一上来就搞重型向量数据库">个人助手轻量化</button>
+              </div>
+
+              <div class="draft-controls-grid">
+                <input id="oral-topic-input" class="input-text" type="text" placeholder="输入你想聊的主题（支持 Cmd/Ctrl + Enter 直接生成）..." />
+                <div class="inline-field">
+                  <label for="oral-minutes-input">时长(分)</label>
+                  <input id="oral-minutes-input" class="input-number" type="number" min="0.5" max="15" step="0.5" value="2.5" />
+                </div>
+                <div class="inline-field">
+                  <label for="oral-cpm-input">语速(字/分)</label>
+                  <input id="oral-cpm-input" class="input-number" type="number" min="120" max="380" step="10" value="220" />
+                </div>
+                <button id="oral-draft-btn" class="btn btn-primary" type="button">生成专属口播稿</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- 产出展示与改稿工作区 -->
+          <div id="oral-workspace-card" class="card">
+            <div class="card-header wrap-gap">
+              <div>
+                <h2 id="active-script-title">口播文稿工作区</h2>
+                <p id="active-script-outline" class="muted-xs">在上方输入主题生成新稿，或从左侧列表点选已有文稿。</p>
+              </div>
+              <div id="active-script-badges" class="row-gap-xs"></div>
+            </div>
+
+            <div class="card-body stack-md">
+              <div class="subtabs-bar">
+                <div class="btn-group">
+                  <button class="chip script-variant-tab active" data-variant="full" type="button">1. 自然原声逐字稿（可改稿）</button>
+                  <button class="chip script-variant-tab" data-variant="teleprompter" type="button">2. 提词器气口版</button>
+                  <button class="chip script-variant-tab" data-variant="hook" type="button">3. 30秒短视频钩子</button>
+                  <button class="chip script-variant-tab" data-variant="refs" type="button">4. 引用笔记与审校</button>
+                </div>
+                <div class="row-gap-xs">
+                  <button id="copy-script-btn" class="btn btn-ghost btn-sm" type="button">复制当前版本</button>
+                  <button id="open-teleprompter-btn" class="btn btn-secondary btn-sm" type="button">打开大字提词器</button>
+                </div>
+              </div>
+
+              <!-- 变体 1：可编辑自然逐字稿 + Diff 反哺 -->
+              <div id="variant-pane-full" class="variant-pane active stack-sm">
+                <textarea id="script-full-editor" class="input-textarea script-editor" rows="13" placeholder="生成的口播逐字稿将显示在这里。你可以在录制前直接顺手修改别扭的词句，然后点击下方「保存定稿并反哺声纹」，让助手学会你的改稿偏好。"></textarea>
+                <div class="row-between wrap-gap">
+                  <span class="muted-xs">提示：顺手把不顺嘴的句子改掉后点右侧按钮，连续 3 次出现的改法会自动升格为 Validated 核心声纹铁律。</span>
+                  <button id="oral-evolve-btn" class="btn btn-primary" type="button">保存定稿并反哺声纹（Diff 进化）</button>
+                </div>
+                <div id="oral-evolve-result" class="notice-box hidden"></div>
+              </div>
+
+              <!-- 变体 2：提词器气口标记版 -->
+              <div id="variant-pane-teleprompter" class="variant-pane hidden">
+                <div id="script-teleprompter-view" class="rendered-box teleprompter-preview"></div>
+              </div>
+
+              <!-- 变体 3：30秒浓缩钩子版 -->
+              <div id="variant-pane-hook" class="variant-pane hidden">
+                <div id="script-hook-view" class="rendered-box"></div>
+              </div>
+
+              <!-- 变体 4：引用笔记与上口度自检 -->
+              <div id="variant-pane-refs" class="variant-pane hidden stack-sm">
+                <div id="script-refs-view" class="rendered-box"></div>
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <!-- ==================== 视图 2：全双工对话与工单台 ==================== -->
+    <main id="view-console" class="view-panel hidden">
+      <div class="layout-console">
+        <section class="card chat-card">
+          <div class="card-header wrap-gap">
+            <div>
+              <h2>常驻 Router 全场景对话入口</h2>
+              <p class="muted-xs">支持 /idea、/todo、/principle 零模型开销直存，或自然语言派发后台 Worker 工单（回复硬限 &lt;=100 词）</p>
+            </div>
+            <div class="inline-field">
+              <label for="chat-thread-input">当前话题 Thread</label>
+              <input id="chat-thread-input" class="input-text input-sm" type="text" value="daily-main" style="width: 140px;" />
+            </div>
+          </div>
+
+          <div id="chat-messages" class="chat-stream">
+            <div class="chat-empty">
+              发送任意指令开始交互：例如 <code>/idea 聊聊周末数字排毒的真实感受</code>，或 <code>写口播：为什么越忙越要留白</code>，或 <code>今晚纠结吃轻食还是潮汕牛肉面</code>。
+            </div>
+          </div>
+
+          <div class="chat-footer stack-xs">
+            <div class="quick-chips">
+              <button class="chip chat-quick" type="button" data-prefix="/idea ">+ 记口播灵感 (/idea)</button>
+              <button class="chip chat-quick" type="button" data-prefix="/life-idea ">+ 记生活点子 (/life-idea)</button>
+              <button class="chip chat-quick" type="button" data-prefix="/principle ">+ 记清醒原则 (/principle)</button>
+              <button class="chip chat-quick" type="button" data-prefix="/todo ">+ 记待办 (/todo)</button>
+              <button class="chip chat-quick" type="button" data-prefix="写口播：">派发口播工单</button>
+            </div>
+            <div class="chat-input-row">
+              <input id="chat-input" class="input-text" type="text" placeholder="输入消息回车发送（同一 Thread 下追问将自动走订阅直通 Worker）..." />
+              <label class="checkbox-inline" title="取消勾选可模拟群聊环境噪音，测试 observe 静默观察策略">
+                <input id="chat-addressed-chk" type="checkbox" checked />
+                明确向助手提问
+              </label>
+              <button id="chat-send-btn" class="btn btn-primary" type="button">发送</button>
+            </div>
+          </div>
+        </section>
+
+        <aside class="side-stack">
+          <section class="card">
+            <div class="card-header">
+              <h2>主动唤醒（Watchdog）</h2>
+              <span id="console-policy-badge" class="badge badge-neutral">observe</span>
+            </div>
+            <div class="card-body stack-sm">
+              <button id="nudge-unread-btn" class="btn btn-secondary full-width" type="button">推送今日未读收藏洞察（防吃灰）</button>
+              <button id="nudge-principle-btn" class="btn btn-secondary full-width" type="button">用我自己写下的原则劝自己</button>
+            </div>
+          </section>
+
+          <section class="card">
+            <div class="card-header">
+              <h2>Worker 工单与订阅直通</h2>
+              <span class="muted-xs">点选工单可直通续办</span>
+            </div>
+            <div id="tickets-list" class="list-compact">
+              <p class="muted-xs pad-sm">暂无活跃工单，在左侧发送「写口播：...」即可创建隔离工单。</p>
+            </div>
+          </section>
+        </aside>
+      </div>
+    </main>
+
+    <!-- ==================== 视图 3：双链知识库与速记 ==================== -->
+    <main id="view-wiki" class="view-panel hidden">
+      <section class="card quick-capture-bar">
+        <div class="capture-row">
+          <select id="wiki-capture-kind" class="input-select" style="width: 240px;">
+            <option value="idea-topic">口播选题灵感 (ideas/topics.md · 人工保护)</option>
+            <option value="idea-life">日常生活点子 (ideas/life.md · 人工保护)</option>
+            <option value="principle">个人清醒原则 (reflections/principles.md)</option>
+            <option value="todo">日常待办事项 (todo.md)</option>
+          </select>
+          <input id="wiki-capture-input" class="input-text" type="text" placeholder="脑子里闪过念头？一句话直接回车落盘，零格式负担..." />
+          <button id="wiki-capture-btn" class="btn btn-primary" type="button">立即归档</button>
+        </div>
+      </section>
+
+      <div class="layout-wiki">
+        <!-- 左列：Vault 目录树 -->
+        <aside class="card wiki-tree-card">
+          <div class="card-header">
+            <h2>Vault 双链目录</h2>
+            <button id="refresh-wiki-btn" class="btn btn-ghost btn-sm" type="button">刷新</button>
+          </div>
+          <div id="wiki-tree-container" class="wiki-tree-scroll"></div>
+        </aside>
+
+        <!-- 中列：文档阅读与双向链接跳转 -->
+        <section class="card wiki-doc-card">
+          <div class="card-header wrap-gap">
+            <div>
+              <h2 id="wiki-doc-title">选择左侧文档浏览</h2>
+              <p id="wiki-doc-path" class="muted-xs">支持点击正文中的 [[双链节点]] 自由跳转</p>
+            </div>
+            <div id="wiki-doc-actions" class="row-gap-xs"></div>
+          </div>
+          <div class="card-body stack-md">
+            <div id="wiki-doc-meta" class="meta-pills"></div>
+            <div id="wiki-doc-body" class="markdown-body"></div>
+            <div id="wiki-doc-links" class="backlinks-panel"></div>
+          </div>
+        </section>
+
+        <!-- 右列：待办勾选 + 外部文章四步入库 + 月度 Lint -->
+        <aside class="side-stack">
+          <section class="card">
+            <div class="card-header">
+              <h2>日常待办（todo.md）</h2>
+              <span class="muted-xs">点击勾选同步落盘</span>
+            </div>
+            <div id="wiki-todos-list" class="todo-list"></div>
+          </section>
+
+          <section class="card">
+            <div class="card-header">
+              <h2>外部长文四步 Ingest</h2>
+              <span class="badge badge-info">打分+找盲区</span>
+            </div>
+            <div class="card-body stack-sm">
+              <div class="row-between">
+                <label class="file-upload-btn">
+                  导入文章文件
+                  <input id="article-file-input" type="file" accept=".md,.txt" hidden />
+                </label>
+                <span class="muted-xs">自动标为 unread</span>
+              </div>
+              <input id="article-title-input" class="input-text" type="text" placeholder="文章标题" />
+              <input id="article-url-input" class="input-text" type="text" placeholder="原文链接（选填）" />
+              <textarea id="article-content-input" class="input-textarea" rows="4" placeholder="粘贴值得收藏精读的文章或播客文字稿..."></textarea>
+              <button id="article-ingest-btn" class="btn btn-secondary full-width" type="button">执行四步深加工入库</button>
+            </div>
+          </section>
+
+          <section class="card">
+            <div class="card-header">
+              <h2>月度体检与盲区镜子</h2>
+              <button id="run-lint-btn" class="btn btn-secondary btn-sm" type="button">运行 Lint</button>
+            </div>
+            <div id="lint-result-box" class="card-body stack-sm muted-xs">
+              点击「运行 Lint」扫描断链、积压未读文章与近期注意力领域分布。
+            </div>
+          </section>
+        </aside>
+      </div>
+    </main>
+
+    <!-- ==================== 视图 4：模型与系统设置 ==================== -->
+    <main id="view-settings" class="view-panel hidden">
+      <div class="settings-container">
+        <section class="card">
+          <div class="card-header">
+            <div>
+              <h2>大模型与全局运行策略配置</h2>
+              <p class="muted-xs">保存在本地 <code>config/agent.local.json</code>（已被 <code>.gitignore</code> 排除，绝不会随 Git 泄露密钥）</p>
+            </div>
+          </div>
+
+          <div class="card-body stack-md">
+            <div class="quick-chips">
+              <span class="muted-xs">一键填入接口预设：</span>
+              <button class="chip provider-preset" type="button" data-url="https://api.deepseek.com/v1" data-router="deepseek-chat" data-worker="deepseek-reasoner">DeepSeek 官方</button>
+              <button class="chip provider-preset" type="button" data-url="https://openrouter.ai/api/v1" data-router="deepseek/deepseek-chat" data-worker="anthropic/claude-sonnet-4">OpenRouter</button>
+              <button class="chip provider-preset" type="button" data-url="https://api.openai.com/v1" data-router="gpt-4o-mini" data-worker="gpt-4o">OpenAI</button>
+              <button class="chip provider-preset" type="button" data-url="http://127.0.0.1:11434/v1" data-router="qwen2.5:7b" data-worker="qwen2.5:14b">本地 Ollama (免Key)</button>
+            </div>
+
+            <div class="form-grid">
+              <div class="form-field">
+                <label for="set-base-url">OpenAI 兼容接口地址 (Base URL)</label>
+                <input id="set-base-url" class="input-text" type="text" placeholder="https://api.deepseek.com/v1" />
+              </div>
+
+              <div class="form-field">
+                <label for="set-api-key">API Key <span id="set-key-hint" class="muted-xs"></span></label>
+                <input id="set-api-key" class="input-text" type="password" placeholder="留空保持原密钥不变；输入 __CLEAR__ 清空密钥" />
+              </div>
+
+              <div class="form-field">
+                <label for="set-router-model">常驻 Router 轻量模型</label>
+                <input id="set-router-model" class="input-text" type="text" placeholder="deepseek-chat" />
+              </div>
+
+              <div class="form-field">
+                <label for="set-worker-model">隔离 Worker 强模型（负责口播撰稿与深读）</label>
+                <input id="set-worker-model" class="input-text" type="text" placeholder="deepseek-reasoner" />
+              </div>
+
+              <div class="form-field">
+                <label for="set-proactive-mode">环境消息主动介入等级（Super-agent Policy）</label>
+                <select id="set-proactive-mode" class="input-select">
+                  <option value="observe">observe（默认推荐：仅后台记录潜在可帮事项，不主动打扰）</option>
+                  <option value="auto">auto（识别到日程/纠结事项自动生成预备方案）</option>
+                  <option value="off">off（仅响应明确指令）</option>
+                </select>
+              </div>
+
+              <div class="form-field">
+                <label for="set-speaking-cpm">默认口播语速（字/分钟）</label>
+                <input id="set-speaking-cpm" class="input-number full-width" type="number" min="120" max="380" step="10" value="220" />
+              </div>
+            </div>
+
+            <div class="row-between wrap-gap">
+              <button id="test-llm-btn" class="btn btn-secondary" type="button">测试大模型连通性</button>
+              <button id="save-settings-btn" class="btn btn-primary" type="button">保存本地配置</button>
+            </div>
+            <div id="settings-feedback" class="notice-box hidden"></div>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <!-- ==================== 全屏大字提词器录制模式 ==================== -->
+  <div id="teleprompter-modal" class="teleprompter-modal hidden" role="dialog" aria-modal="true">
+    <div class="teleprompter-toolbar">
+      <div class="row-gap-sm">
+        <strong>提词器录制模式</strong>
+        <button id="tp-play-btn" class="btn btn-primary btn-sm" type="button">开始自动滚屏</button>
+        <button id="tp-reset-btn" class="btn btn-ghost btn-sm" type="button">回到顶部</button>
+      </div>
+      <div class="row-gap-sm">
+        <label class="inline-field">
+          <span>滚屏速度</span>
+          <input id="tp-speed-range" type="range" min="1" max="10" value="3" />
+        </label>
+        <label class="inline-field">
+          <span>字号</span>
+          <input id="tp-fontsize-range" type="range" min="24" max="54" value="36" />
+        </label>
+        <button id="tp-close-btn" class="btn btn-secondary btn-sm" type="button">退出提词器 (Esc)</button>
+      </div>
+    </div>
+    <div id="teleprompter-scroll-stage" class="teleprompter-stage">
+      <div id="teleprompter-stage-content" class="teleprompter-text"></div>
+    </div>
+  </div>
+
+  <div id="toast-container" class="toast-container"></div>
+  <script type="module" src="/app.js"></script>
+</body>
+</html>
