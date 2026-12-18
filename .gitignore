@@ -1,0 +1,26 @@
+# Python build & cache
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+dist/
+build/
+.venv/
+venv/
+.pytest_cache/
+
+# Secrets & local runtime state
+.env
+config/agent.local.json
+config/nanobot.local.json
+.runtime-state/
+
+# Private vault overrides & live chat journals (keep starter vault tracked, ignore private data)
+vault/private/
+vault/memory/history.jsonl
+vault/.obsidian/workspace.json
+vault/.obsidian/workspace-mobile.json
+
+# OS files
+.DS_Store
+Thumbs.db

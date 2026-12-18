@@ -1,0 +1,27 @@
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "personal-superagent"
+version = "0.1.0"
+description = "Personal all-scenario AI assistant combining LLM-Wiki, Super-agent dual-layer routing, and personal-voice oral script generation."
+readme = "README.md"
+requires-python = ">=3.11"
+license = { text = "MIT" }
+keywords = ["ai-agent", "personal-assistant", "llm-wiki", "oral-script", "nanobot"]
+dependencies = []
+
+[project.optional-dependencies]
+gateway = [
+    "nanobot-ai>=0.5.0",
+]
+dev = [
+    "pytest>=8.0.0",
+]
+
+[project.scripts]
+pagent = "personal_agent.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]

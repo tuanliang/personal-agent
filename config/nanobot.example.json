@@ -1,0 +1,20 @@
+{
+  "_comment": "用于直接挂载 nanobot 多渠道网关（微信/飞书/Telegram/WebUI）：执行 nanobot gateway --config ./config/nanobot.local.json --workspace ./vault",
+  "agents": {
+    "defaults": {
+      "provider": "openrouter",
+      "model": "deepseek/deepseek-chat"
+    }
+  },
+  "channels": {
+    "feishu": {
+      "enabled": false,
+      "app_id": "cli_xxx",
+      "app_secret": "xxx"
+    },
+    "telegram": {
+      "enabled": false,
+      "bot_token": "xxx"
+    }
+  }
+}

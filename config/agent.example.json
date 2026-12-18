@@ -1,0 +1,23 @@
+{
+  "vault_path": "./vault",
+  "router": {
+    "provider": "openai_compatible",
+    "base_url": "https://api.deepseek.com/v1",
+    "model": "deepseek-chat",
+    "api_key_env": "LLM_API_KEY",
+    "max_im_reply_words": 100
+  },
+  "worker": {
+    "provider": "openai_compatible",
+    "base_url": "https://api.deepseek.com/v1",
+    "model": "deepseek-reasoner",
+    "api_key_env": "LLM_API_KEY",
+    "max_concurrency": 4
+  },
+  "policy": {
+    "proactive_mode": "observe",
+    "allowed_senders": ["owner"],
+    "daily_unread_push_count": 2,
+    "speaking_chars_per_minute": 220
+  }
+}
