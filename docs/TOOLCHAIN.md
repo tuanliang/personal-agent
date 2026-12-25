@@ -29,6 +29,9 @@
 | `scripts/bootstrap.sh` | 一键初始化：找 Python 3.11+、建 `.venv`、装 `pagent`、跑自检、启动本地工作台 |
 | `scripts/transcribe_media.sh` | 音视频 → 飞书云空间 → 妙记 → 逐字稿（云端 ASR） |
 | `scripts/split_transcript.py` | 逐字稿按章节 JSON 时间轴切分成独立 Markdown |
+| `scripts/batch_transcribe.sh` | 清单驱动批量转写，可重复执行、自动跳过已完成 |
+
+云端执行流程见 [CLOUD_TRANSCRIBE.md](CLOUD_TRANSCRIBE.md)。
 
 ## 四、安装 lark-cli
 
