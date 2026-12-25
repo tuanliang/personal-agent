@@ -38,11 +38,18 @@ class PersonalAgentTestSuite(unittest.TestCase):
         self.assertIn("说白了", metrics.top_connectors)
         self.assertIn("我后来发现", metrics.top_connectors)
 
+        from personal_agent.frontmatter import parse_markdown_document
+
+        before_meta, _ = parse_markdown_document(
+            (self.vault / "craft" / "voice" / "my-oral-style.md").read_text(encoding="utf-8")
+        )
+        expected_count = int(before_meta.get("sample_count", 0)) + 1
+
         profiler = OralVoiceProfiler(self.vault)
         saved_path, _ = profiler.ingest_sample("口播为什么像念说明书", sample, source_role="self")
         self.assertTrue(saved_path.exists())
         style_md = (self.vault / "craft" / "voice" / "my-oral-style.md").read_text(encoding="utf-8")
-        self.assertIn("sample_count: 2", style_md)
+        self.assertIn(f"sample_count: {expected_count}", style_md)
         pairs_md = (self.vault / "craft" / "voice" / "golden-pairs.md").read_text(encoding="utf-8")
         self.assertIn("口播为什么像念说明书", pairs_md)
 
