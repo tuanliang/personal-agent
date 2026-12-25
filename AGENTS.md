@@ -26,6 +26,8 @@
   → 读 `vault/skills/wiki-ops/SKILL.md`；新素材入库至 `vault/sources/articles/` 并更新 `vault/memory/wiki/index.md` 双向链接。
 - **日常生活减负 / 纠结二选一 / 用自己的话自我提醒**
   → 读 `vault/skills/life-concierge/SKILL.md`。
+- **音视频转逐字稿 / 播客章节切分 / 抖音口播转文字**
+  → 读 `vault/skills/podcast-transcribe/SKILL.md`；转写走飞书妙记云端 ASR（`scripts/transcribe_media.sh`），切分用 `scripts/split_transcript.py`，产物落 `vault/sources/articles/<slug>/`。首次使用前须按 `vault/skills/podcast-transcribe/references/lark-auth.md` 完成 `lark-cli auth login`。
 
 ## 4. 快路径斜杠指令（直接落盘，不发散）
 
@@ -40,3 +42,24 @@
 - `pagent lint`：检查断链与未读积压
 - `pagent oral-evolve <初稿> <定稿>`：沉淀改稿习惯
 - `pagent web --open`：启动本地可视化工作台与全屏自动滚屏提词器
+
+## 6. 新电脑初始化
+
+```bash
+git clone git@github.com:tuanliang/personal-agent.git && cd personal-agent
+git checkout feat/shiyifeng-voice-profile
+./scripts/bootstrap.sh          # 自动建 .venv、装 pagent、跑自检并打开本地工作台
+./scripts/bootstrap.sh --setup  # 只初始化环境不启动网页
+```
+
+## 7. 音视频转逐字稿
+
+```bash
+# 前置：安装 lark-cli 并完成授权（见 vault/skills/podcast-transcribe/references/lark-auth.md）
+./scripts/transcribe_media.sh <音视频路径> [--name 上传名]
+python3 scripts/split_transcript.py --transcript <transcript.txt> \
+  --chapters vault/sources/articles/<slug>/chapters.json \
+  --out-dir vault/sources/articles/<slug>
+```
+
+音视频一律先放 `.runtime-state/`（已 gitignore），只把整理后的 Markdown 提交进 `vault/`。
