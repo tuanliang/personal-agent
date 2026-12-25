@@ -1,0 +1,11 @@
+{
+  "_comment": "章节定义示例：time_range 用 HH:MM:SS。脚本按 [start, end) 闭开区间切分逐字稿。",
+  "slug": "xiaoyuzhou-155",
+  "title": "轻刀快马 155 被AI榨干脑力 又被AI喂到想吐",
+  "episode_url": "https://www.xiaoyuzhoufm.com/episode/6b2e271fb49fa4e70d41ccdf",
+  "speakers": ["付宇", "万雨尘"],
+  "chapters": [
+    { "index": "01", "start": "00:00:12", "end": "00:03:18", "title": "播客主播，这工作是不是快消失了", "module": "模块一 · AI 倦怠与内容反胃" },
+    { "index": "02", "start": "00:03:18", "end": "00:08:13", "title": "刷手机刷到想吐，我是真看不动了", "module": "模块一 · AI 倦怠与内容反胃" }
+  ]
+}

@@ -66,6 +66,8 @@ pagent lint
 ```text
 .
 ├── config/                         # 配置模板（本地保存至 config/agent.local.json，已 gitignore）
+├── docs/TOOLCHAIN.md               # 工具链与 Skill 清单（换电脑必读）
+├── scripts/                        # 一键脚本：bootstrap / transcribe_media / split_transcript
 ├── web/                            # 本地可视化前端工作台（零外部 CDN 阻断依赖，断网秒开）
 │   ├── index.html                  # 四大核心视图与全屏提词器结构
 │   ├── styles.css                  # 亮/暗双主题桌面工作台样式系统

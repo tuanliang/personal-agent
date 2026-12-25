@@ -239,8 +239,14 @@ class OralScriptWriter:
 
     @staticmethod
     def _extract_preferred_connectors(voice_profile: str) -> list[str]:
-        found = re.findall(r"「([^」]{2,8})」", voice_profile)
-        return found[:4] if found else ["说白了", "我后来发现", "更有意思的是"]
+        """Only read the dedicated connector line, so quoted banned examples never leak in."""
+        found: list[str] = []
+        for line in voice_profile.splitlines():
+            if "高频自然口语连接词" in line or "自然口语连接词" in line:
+                found = re.findall(r"「([^」]{2,8})」", line)
+                if found:
+                    break
+        return found[:4] if found else ["说白了", "其实", "你会发现"]
 
     @staticmethod
     def _to_teleprompter_version(full_script: str) -> str:

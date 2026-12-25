@@ -444,6 +444,8 @@ function initTeleprompter() {
   const playBtn = document.getElementById('tp-play-btn');
   const speedRange = document.getElementById('tp-speed-range');
   const fontRange = document.getElementById('tp-fontsize-range');
+  const widthRange = document.getElementById('tp-width-range');
+  const widthValue = document.getElementById('tp-width-value');
 
   const stopScroll = () => {
     state.tpScrolling = false;
@@ -487,6 +489,14 @@ function initTeleprompter() {
   fontRange.addEventListener('input', () => {
     content.style.fontSize = `${fontRange.value}px`;
   });
+
+  const applyWidth = () => {
+    const pct = Number(widthRange.value);
+    content.style.maxWidth = `${pct}%`;
+    widthValue.textContent = `${pct}%`;
+  };
+  widthRange.addEventListener('input', applyWidth);
+  applyWidth();
 
   const closeModal = () => {
     stopScroll();
