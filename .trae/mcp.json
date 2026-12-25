@@ -1,0 +1,13 @@
+{
+  "mcpServers": {
+    "jianying": {
+      "command": "/opt/homebrew/bin/node",
+      "args": [
+        "/opt/homebrew/lib/node_modules/npm/bin/npx-cli.js",
+        "-y",
+        "--registry=https://registry.npmjs.org/",
+        "@capcut/jianying-mcp@latest"
+      ]
+    }
+  }
+}

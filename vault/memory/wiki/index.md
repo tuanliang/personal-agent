@@ -38,3 +38,19 @@
 - [[06-雨尘聊参与式艺术-生命与偶然性]] · [[07-AI写的稿子太丝滑了-所以打动不了人]] · [[08-我推翻了AI的稿子-从古德寺写起]]（模块二 · 生命偶然性与「活人感」）
 - [[09-祈使句一代-AI是人际关系的镜子]] · [[10-让AI评评理-为什么值得警惕]] · [[11-雨天打车-将心比心哪有那么多对错]] · [[12-人与人之间有多少事能靠-规则-解决]]（模块三 · AI 与人际关系的镜子）
 - [[13-不焦虑是因为我们的人生差不多就这样了]] · [[14-时间-精力和Token都不够用-谁用得起更好的AI]] · [[15-什么才是重要的-面对挫折-学会发问]] · [[16-祝福你仍然拥有-把手弄脏-的勇气]]（模块四 · 资源焦虑与「把手弄脏」的勇气）
+
+## 大麦哥的嘴替「麦克疯」完整逐字稿（飞书妙记转写）
+- [[sources/articles/damaige-ep02-second-life/00-full-transcript|damaige-ep02-second-life]] — EP02 人生第二次开始，是你意识到时间有限的时候（40 min）(`sources/articles/damaige-ep02-second-life/00-full-transcript.md`)
+- [[sources/articles/damaige-ep17-die-and-live/00-full-transcript|damaige-ep17-die-and-live]] — EP17 向死而在与向死而生：当AI加速，我们如何慢下来活（43 min）(`sources/articles/damaige-ep17-die-and-live/00-full-transcript.md`)
+- [[sources/articles/damaige-ep21-become-yourself/00-full-transcript|damaige-ep21-become-yourself]] — EP21 真正的成就，不是满足别人，而是成为你自己（36 min）(`sources/articles/damaige-ep21-become-yourself/00-full-transcript.md`)
+- [[sources/articles/damaige-ep30-let-yourself-go/00-full-transcript|damaige-ep30-let-yourself-go]] — EP30 放过自己，不代表放弃自己（39 min）(`sources/articles/damaige-ep30-let-yourself-go/00-full-transcript.md`)
+- [[sources/articles/damaige-ep31-finite-life/00-full-transcript|damaige-ep31-finite-life]] — EP31 我们知道生命有限，却总按照生命无限的方式生活（31 min）(`sources/articles/damaige-ep31-finite-life/00-full-transcript.md`)
+- [[sources/articles/damaige-ep33-why-others-happy/00-full-transcript|damaige-ep33-why-others-happy]] — EP33 为什么别人过得好，我们反而会不高兴（37 min）(`sources/articles/damaige-ep33-why-others-happy/00-full-transcript.md`)
+- [[sources/articles/damaige-ep34-few-important-choices/00-full-transcript|damaige-ep34-few-important-choices]] — EP34 人生没有那么多重要的选择（28 min）(`sources/articles/damaige-ep34-few-important-choices/00-full-transcript.md`)
+- [[sources/articles/damaige-ep35-what-is-living/00-full-transcript|damaige-ep35-what-is-living]] — EP35 究竟怎样，才算真正活过（36 min）(`sources/articles/damaige-ep35-what-is-living/00-full-transcript.md`)
+- [[sources/articles/damaige-ep37-put-yourself-first/00-full-transcript|damaige-ep37-put-yourself-first]] — EP37 我们什么时候，才能把自己放在第一位（30 min）(`sources/articles/damaige-ep37-put-yourself-first/00-full-transcript.md`)
+- [[sources/articles/damaige-ep38-solve-or-win/00-full-transcript|damaige-ep38-solve-or-win]] — EP38 你是想解决问题，还是想赢（24 min）(`sources/articles/damaige-ep38-solve-or-win/00-full-transcript.md`)
+- [[sources/articles/damaige-ep39-real-life-experience/00-full-transcript|damaige-ep39-real-life-experience]] — EP39 人为什么需要真实的生命体验（31 min）(`sources/articles/damaige-ep39-real-life-experience/00-full-transcript.md`)
+
+## 其他播客逐字稿
+- [[sources/articles/xifu-gaosu-information-socialization/00-full-transcript|xifu-gaosu-information-socialization]] — 西福高速｜信息社会化：我们如何被信息环境塑造（1h51min）(`sources/articles/xifu-gaosu-information-socialization/00-full-transcript.md`)
