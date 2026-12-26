@@ -94,11 +94,24 @@ while IFS=$'\t' read -r fname slug title url; do
 
   log "  等待转写 minute_token=${MINUTE_TOKEN} (可能需要数分钟)"
   rm -rf "$WORK_DIR"/artifact-*"$MINUTE_TOKEN"* 2>/dev/null
-  lark-cli minutes +detail --as user --minute-tokens "$MINUTE_TOKEN" \
-    --wait-ready --transcript --overwrite --output-dir "$WORK_DIR" --format json >>"$LOG" 2>&1
 
-  # 只认本次 minute_token 对应的产物目录，避免误取上一期的逐字稿
-  TRANSCRIPT="$(ls -t "$WORK_DIR"/artifact-*"$MINUTE_TOKEN"/transcript.txt 2>/dev/null | head -1)"
+  # 长音频的妙记元数据生成较慢，--wait-ready 有时会提前返回
+  # "minute metadata is still being generated"。这里自行重试，最多等 20 分钟。
+  TRANSCRIPT=""
+  for attempt in $(seq 1 40); do
+    lark-cli minutes +detail --as user --minute-tokens "$MINUTE_TOKEN" \
+      --wait-ready --transcript --overwrite --output-dir "$WORK_DIR" --format json >>"$LOG" 2>&1 || true
+
+    # 只认本次 minute_token 对应的产物目录，避免误取上一期的逐字稿
+    TRANSCRIPT="$(ls -t "$WORK_DIR"/artifact-*"$MINUTE_TOKEN"/transcript.txt 2>/dev/null | head -1)"
+    if [ -n "$TRANSCRIPT" ] && [ -s "$TRANSCRIPT" ]; then
+      break
+    fi
+    TRANSCRIPT=""
+    log "  妙记仍在生成，${attempt}/40 次重试（等待 30s）"
+    sleep 30
+  done
+
   if [ -z "$TRANSCRIPT" ] || [ ! -f "$TRANSCRIPT" ]; then
     log "  ERROR 未拿到逐字稿（minute_token=${MINUTE_TOKEN}）"
     FAILED=$((FAILED + 1))
