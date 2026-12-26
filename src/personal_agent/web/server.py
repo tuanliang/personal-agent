@@ -21,6 +21,7 @@ from ..oral.writer import OralScriptWriter, sanitize_and_audit_oral_text
 from ..runtime.engine import PersonalSuperAgentRuntime
 from ..runtime.models import Trigger
 from ..settings import SettingsStore
+from ..trends import fetch_and_categorize_trends, load_cached_trends, save_trends_digest
 from ..wiki.guard import HumanPurityError, ImmutableSourceError
 from ..wiki.ops import WikiEngine
 
@@ -572,6 +573,21 @@ class PersonalAgentWebApp:
             target.write_text(dump_markdown_document(meta, body), encoding="utf-8")
             return self.get_wiki_doc(rel_path)
 
+    def get_latest_trends(self) -> dict[str, Any]:
+        cached = load_cached_trends(self.vault_root)
+        if cached:
+            return {"ok": True, "cached": True, **cached}
+        return {"ok": True, "cached": False, "fetched_at": "", "total_raw": 0, "categories": []}
+
+    def refresh_trends(self, payload: dict[str, Any] | None = None) -> dict[str, Any]:
+        per_cat = int((payload or {}).get("per_category") or 10)
+        per_cat = max(1, min(20, per_cat))
+        data = fetch_and_categorize_trends(per_category=per_cat)
+        with self._lock:
+            saved = save_trends_digest(self.vault_root, data)
+            rel = str(saved.relative_to(self.vault_root))
+        return {"ok": True, "cached": False, "saved_rel_path": rel, **data}
+
     def run_wiki_lint(self) -> dict[str, Any]:
         with self._lock:
             wiki = WikiEngine(self.vault_root, llm=self._make_llm("worker"))
@@ -673,6 +689,8 @@ def create_http_server(
                     self._send_json(app.get_wiki_doc(rel))
                 elif path == "/api/wiki/todos":
                     self._send_json(app.get_todos())
+                elif path == "/api/trends/latest":
+                    self._send_json(app.get_latest_trends())
                 else:
                     self._serve_static(path)
             except Exception as exc:  # noqa: BLE001
@@ -715,6 +733,8 @@ def create_http_server(
                     self._send_json(app.update_article_status(payload))
                 elif method == "POST" and path == "/api/wiki/lint":
                     self._send_json(app.run_wiki_lint())
+                elif method == "POST" and path == "/api/trends/refresh":
+                    self._send_json(app.refresh_trends(payload))
                 else:
                     self._send_json({"error": f"未知接口: {method} {path}"}, status=HTTPStatus.NOT_FOUND)
             except Exception as exc:  # noqa: BLE001

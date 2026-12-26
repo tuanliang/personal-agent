@@ -20,6 +20,7 @@
 
       <nav class="main-nav" role="tablist">
         <button class="nav-tab active" data-view="oral" type="button">写口播</button>
+        <button class="nav-tab" data-view="trends" type="button">今日热榜</button>
         <button class="nav-tab" data-view="wiki" type="button">我的素材库</button>
         <button class="nav-tab" data-view="console" type="button">随手聊与速记</button>
         <button class="nav-tab" data-view="settings" type="button">模型设置</button>
@@ -228,6 +229,28 @@
           </div>
         </section>
       </div>
+    </main>
+
+    <!-- ==================== 视图 1.5：今日热榜选题 ==================== -->
+    <main id="view-trends" class="view-panel hidden">
+      <section class="card" style="margin-bottom:14px;">
+        <div class="card-header wrap-gap">
+          <div>
+            <h2>今日全网热榜与口播选题雷达（每分类 Top 10）</h2>
+            <p id="trends-meta-line" class="muted-xs">聚合微博 / 抖音 / B站 / 知乎 / 牛客 / V2EX / 掘金 / 少数派 / 澎湃 / 60s AI资讯，免费免 Key 实时抓取</p>
+          </div>
+          <div class="row-gap-xs">
+            <button id="refresh-trends-btn" class="btn btn-primary btn-sm" type="button">一键抓取今日最新热榜</button>
+          </div>
+        </div>
+        <div class="card-body stack-sm">
+          <div id="trends-cat-tabs" class="quick-chips">
+            <span class="muted-xs">点击右上角按钮抓取今日实时热榜……</span>
+          </div>
+        </div>
+      </section>
+
+      <section id="trends-grid" class="trends-grid"></section>
     </main>
 
     <!-- ==================== 视图 2：随手聊与速记 ==================== -->

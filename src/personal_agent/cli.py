@@ -12,6 +12,7 @@ from .oral.profiler import OralVoiceProfiler
 from .oral.writer import OralScriptWriter
 from .runtime.engine import PersonalSuperAgentRuntime
 from .settings import SettingsStore
+from .trends import fetch_and_categorize_trends, save_trends_digest
 from .web.server import run_web_server
 from .wiki.ops import WikiEngine
 
@@ -74,6 +75,10 @@ def build_parser() -> argparse.ArgumentParser:
     # 7. nudge
     p_nudge = sub.add_parser("nudge", help="触发主动唤醒卡片（未读收藏带回 / 用自己的话劝自己）")
     p_nudge.add_argument("mode", choices=["unread", "principle"])
+
+    # 8. trends
+    p_trends = sub.add_parser("trends", help="抓取全网实时热榜（微博/抖音/B站/知乎/牛客/V2EX等）并按6大分类筛选各10条")
+    p_trends.add_argument("--per-category", type=int, default=10, help="每个分类筛选条数（默认 10）")
 
     return parser
 
@@ -149,6 +154,14 @@ def main(argv: list[str] | None = None) -> int:
         runtime = PersonalSuperAgentRuntime(vault_root, proactive_mode=settings.proactive_mode, llm=worker_llm)
         notice = runtime.build_daily_unread_nudge() if args.mode == "unread" else runtime.build_self_persuasion_nudge()
         print(notice.message if notice else "当前暂无待推送内容。")
+        return 0
+
+    if args.command == "trends":
+        payload = fetch_and_categorize_trends(per_category=max(1, args.per_category))
+        saved = save_trends_digest(vault_root, payload)
+        print(f"[今日热榜已落盘] {saved.relative_to(vault_root)}（去重共 {payload['total_raw']} 条）")
+        for cat in payload["categories"]:
+            print(f"  - {cat['name']}: {cat['count']} 条")
         return 0
 
     return 1

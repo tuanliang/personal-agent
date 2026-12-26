@@ -13,6 +13,8 @@ const state = {
   activeWikiTag: '',
   wikiSearchQuery: '',
   wikiTreeCache: null,
+  trendsData: null,
+  activeTrendCat: '全部',
   tpScrolling: false,
   tpTimer: null,
 };
@@ -96,7 +98,9 @@ function switchMainView(view) {
   document.querySelectorAll('.view-panel').forEach((panel) => {
     panel.classList.toggle('hidden', panel.id !== `view-${view}`);
   });
-  if (view === 'wiki') {
+  if (view === 'trends') {
+    loadLatestTrends();
+  } else if (view === 'wiki') {
     loadThemeTags();
     loadWikiTree();
     loadTodos();
@@ -1155,11 +1159,133 @@ function initSettingsView() {
   });
 }
 
+// ─── View 1.5: Daily Trends Radar ────────────────────────────────────────────
+
+function initTrendsView() {
+  const btn = document.getElementById('refresh-trends-btn');
+  if (!btn) return;
+  btn.addEventListener('click', async () => {
+    btn.disabled = true;
+    btn.textContent = '正在抓取 13 个平台实时热榜...';
+    try {
+      const data = await api('/api/trends/refresh', { method: 'POST', body: { per_category: 10 } });
+      state.trendsData = data;
+      renderTrendsView();
+      toast(`已抓取最新热榜（共 ${data.total_raw} 条）并归档至 ${data.saved_rel_path}`);
+    } catch (err) {
+      toast(err.message);
+    } finally {
+      btn.disabled = false;
+      btn.textContent = '一键抓取今日最新热榜';
+    }
+  });
+}
+
+async function loadLatestTrends() {
+  try {
+    const data = await api('/api/trends/latest');
+    state.trendsData = data;
+    renderTrendsView();
+  } catch (err) {
+    toast(err.message);
+  }
+}
+
+function renderTrendsView() {
+  const data = state.trendsData;
+  const metaLine = document.getElementById('trends-meta-line');
+  const tabsEl = document.getElementById('trends-cat-tabs');
+  const gridEl = document.getElementById('trends-grid');
+  if (!tabsEl || !gridEl) return;
+
+  if (!data || !data.categories || !data.categories.length) {
+    tabsEl.innerHTML = '<span class="muted-xs">还没有抓取今天的热榜，点右上角「一键抓取今日最新热榜」马上获取（约 2~3 秒）。</span>';
+    gridEl.innerHTML = '';
+    return;
+  }
+
+  metaLine.textContent = `最近抓取：${data.fetched_at} ｜ 聚合去重 ${data.total_raw} 条实时热搜（微博/抖音/B站/知乎/牛客/V2EX/掘金/少数派/澎湃/60s）`;
+
+  const catNames = ['全部', ...data.categories.map((c) => c.name)];
+  tabsEl.innerHTML = catNames
+    .map((name) => {
+      const active = state.activeTrendCat === name ? 'active' : '';
+      const found = data.categories.find((c) => c.name === name);
+      const cnt = found ? `<span class="chip-count">${found.count}</span>` : '';
+      return `<button type="button" class="chip ${active}" data-trend-cat="${escapeHtml(name)}">${escapeHtml(name)}${cnt}</button>`;
+    })
+    .join('');
+
+  tabsEl.querySelectorAll('[data-trend-cat]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      state.activeTrendCat = btn.dataset.trendCat;
+      renderTrendsView();
+    });
+  });
+
+  const blocks =
+    state.activeTrendCat === '全部'
+      ? data.categories
+      : data.categories.filter((c) => c.name === state.activeTrendCat);
+
+  gridEl.innerHTML = blocks
+    .map((cat) => {
+      const rowsHtml = (cat.items || [])
+        .map((it, idx) => {
+          const titleTag = it.url
+            ? `<a class="trend-row-title" href="${escapeHtml(it.url)}" target="_blank" rel="noopener noreferrer">${idx + 1}. ${escapeHtml(it.title)}</a>`
+            : `<span class="trend-row-title">${idx + 1}. ${escapeHtml(it.title)}</span>`;
+          return `
+            <div class="trend-row">
+              <div class="trend-row-main">
+                ${titleTag}
+                <div class="trend-row-meta">来源：<code>${escapeHtml(it.source_name)}</code></div>
+              </div>
+              <button type="button" class="btn btn-secondary btn-sm trend-draft-btn"
+                data-trend-title="${escapeHtml(it.title)}"
+                data-trend-source="${escapeHtml(it.source_name)}"
+                data-trend-theme="${escapeHtml(cat.theme_tag || '')}">
+                拿去写口播
+              </button>
+            </div>`;
+        })
+        .join('');
+      return `
+        <section class="card">
+          <div class="card-header">
+            <h2>${escapeHtml(cat.name)} · Top ${cat.count}</h2>
+            <span class="badge badge-info">对应素材标签：${escapeHtml(cat.theme_tag || cat.name)}</span>
+          </div>
+          <div class="card-body trend-card-list">
+            ${rowsHtml || '<span class="muted-xs">暂无条目</span>'}
+          </div>
+        </section>`;
+    })
+    .join('');
+
+  gridEl.querySelectorAll('.trend-draft-btn').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const title = btn.dataset.trendTitle;
+      const source = btn.dataset.trendSource;
+      const theme = btn.dataset.trendTheme;
+      document.getElementById('oral-topic-input').value = `结合今天${source}热搜「${title}」，从我的真实经历聊聊这个话题`;
+      if (theme) {
+        state.selectedOralTags = new Set([theme]);
+        renderOralTagPicker();
+      }
+      switchMainView('oral');
+      document.getElementById('oral-topic-input').focus();
+      toast('已带入热搜选题与对应主题标签，直接点生成或发在聊天里让我写');
+    });
+  });
+}
+
 // ─── Bootstrap ───────────────────────────────────────────────────────────────
 
 window.addEventListener('DOMContentLoaded', async () => {
   initNavigation();
   initOralStudio();
+  initTrendsView();
   initTeleprompter();
   initConsole();
   initWikiView();
