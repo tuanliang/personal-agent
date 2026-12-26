@@ -5,7 +5,8 @@ source: 轻刀快马
 episode_url: https://www.xiaoyuzhoufm.com/episode/6a186f39ac7bdb080c325f37
 minute_token: obmy1trq51zixg2926p28883
 status: unread
-tags: [小宇宙, 大麦哥, 完整逐字稿, 轻刀快马-143-如果你问我-如何度过人生的二十多岁]
+tags: [生活感悟, 工作与职场, 个人成长, 小宇宙, 大麦哥, 完整逐字稿, 轻刀快马-143-如果你问我-如何度过人生的二十多岁]
+themes: [生活感悟, 工作与职场, 个人成长]
 ---
 
 # 143 如果你问我 如何度过人生的二十多岁 — 轻刀快马

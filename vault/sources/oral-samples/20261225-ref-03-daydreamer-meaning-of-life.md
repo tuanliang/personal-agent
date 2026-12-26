@@ -2,8 +2,9 @@
 type: oral-sample
 title: 做自己的白日梦想家
 source_role: reference
-tags: [自我怀疑, 活着本身就是意义, 坚持]
+tags: [个人成长, 生活感悟, 自我怀疑, 活着本身就是意义, 坚持]
 ingested_at: 2026-12-25
+themes: [个人成长, 生活感悟]
 ---
 
 # 做自己的白日梦想家

@@ -5,7 +5,8 @@ source: 大麦哥的嘴替「麦克疯」
 episode_url: https://www.xiaoyuzhoufm.com/episode/693a42b137f52a644e53aa6b
 minute_token: obmy1qhn33f7be4rpvsj14gq
 status: unread
-tags: [小宇宙, 大麦哥, 完整逐字稿, damaige-ep21-become-yourself]
+tags: [生活感悟, 亲密关系与社交, 个人成长, 小宇宙, 大麦哥, 完整逐字稿, damaige-ep21-become-yourself]
+themes: [生活感悟, 亲密关系与社交, 个人成长]
 ---
 
 # EP21 真正的成就，不是满足别人，而是成为你自己 完整逐字稿

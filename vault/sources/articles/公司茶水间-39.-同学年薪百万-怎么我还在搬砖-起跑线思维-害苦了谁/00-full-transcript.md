@@ -5,7 +5,8 @@ source: 公司茶水间
 episode_url: https://www.xiaoyuzhoufm.com/episode/682a6c5ca5412dad8ce73257
 minute_token: obmy1sn4693v3rn3x3iloj98
 status: unread
-tags: [小宇宙, 大麦哥, 完整逐字稿, 公司茶水间-39.-同学年薪百万-怎么我还在搬砖-起跑线思维-害苦了谁]
+tags: [工作与职场, 亲密关系与社交, 生活感悟, 小宇宙, 大麦哥, 完整逐字稿, 公司茶水间-39.-同学年薪百万-怎么我还在搬砖-起跑线思维-害苦了谁]
+themes: [工作与职场, 亲密关系与社交, 生活感悟]
 ---
 
 # 39. 同学年薪百万，怎么我还在搬砖："起跑线思维"害苦了谁？ — 公司茶水间

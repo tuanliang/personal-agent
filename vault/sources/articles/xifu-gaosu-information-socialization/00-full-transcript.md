@@ -5,7 +5,8 @@ source: 西福高速（西福驿站 Pit Stop）
 duration: 1h51min10s
 minute_token: obmy1ql4fq5k8l78qxqh8h58
 status: unread
-tags: [小宇宙, 西福高速, 信息社会化, 完整逐字稿]
+tags: [AI与时代, 个人成长, 生活感悟, 小宇宙, 西福高速, 信息社会化, 完整逐字稿]
+themes: [AI与时代, 个人成长, 生活感悟]
 ---
 
 # 西福高速｜信息社会化：我们如何被信息环境塑造

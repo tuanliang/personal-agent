@@ -3,6 +3,8 @@ type: oral-sample
 title: 为什么记录工具越复杂越坚持不下去
 source_role: self
 ingested_at: 2026-12-18
+themes: [AI与时代, 生活感悟]
+tags: [AI与时代, 生活感悟]
 ---
 
 # 为什么记录工具越复杂越坚持不下去

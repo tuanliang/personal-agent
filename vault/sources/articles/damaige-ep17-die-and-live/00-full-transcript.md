@@ -5,7 +5,8 @@ source: 大麦哥的嘴替「麦克疯」
 episode_url: https://www.xiaoyuzhoufm.com/episode/68e1266f8e321a0d6fe88efe
 minute_token: obmy1p8tz1b59wbcp8r5m96t
 status: unread
-tags: [小宇宙, 大麦哥, 完整逐字稿, damaige-ep17-die-and-live]
+tags: [生活感悟, AI与时代, 个人成长, 小宇宙, 大麦哥, 完整逐字稿, damaige-ep17-die-and-live]
+themes: [生活感悟, AI与时代, 个人成长]
 ---
 
 # EP17 向死而在与向死而生：当AI加速，我们如何慢下来活 完整逐字稿

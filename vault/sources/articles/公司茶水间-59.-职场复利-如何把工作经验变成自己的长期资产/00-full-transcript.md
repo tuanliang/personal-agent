@@ -5,7 +5,8 @@ source: 公司茶水间
 episode_url: https://www.xiaoyuzhoufm.com/episode/6ad1cdc60e4e410a05bdcbd0
 minute_token: obmy1vmqwy5odkewz95xl7uv
 status: unread
-tags: [小宇宙, 大麦哥, 完整逐字稿, 公司茶水间-59.-职场复利-如何把工作经验变成自己的长期资产]
+tags: [工作与职场, 个人成长, 赚钱与财富, 小宇宙, 大麦哥, 完整逐字稿, 公司茶水间-59.-职场复利-如何把工作经验变成自己的长期资产]
+themes: [工作与职场, 个人成长, 赚钱与财富]
 ---
 
 # 59. 职场复利：如何把工作经验变成自己的长期资产？ — 公司茶水间

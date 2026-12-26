@@ -7,8 +7,9 @@ status: unread
 rating: 5
 likes: 620
 published_at: 2026-12-18
-tags: [一隅云起, 相由心生, 心境, 成长感悟]
+tags: [个人成长, 生活感悟, 一隅云起, 相由心生, 心境, 成长感悟]
 ingested_at: 2026-12-25
+themes: [个人成长, 生活感悟]
 ---
 
 # 一隅云起：相由心生

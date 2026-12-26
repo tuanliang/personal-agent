@@ -5,7 +5,8 @@ source: 局内人聊聊
 episode_url: https://www.xiaoyuzhoufm.com/episode/6a27abb27444b5722235dc45
 minute_token: obmy1u2yi6g45lmw4x45az1z
 status: unread
-tags: [小宇宙, 大麦哥, 完整逐字稿, 局内人聊聊-别把情商当讨好-守住职场边界-拒绝无效内耗-029]
+tags: [工作与职场, 情绪与反内耗, 生活感悟, 小宇宙, 大麦哥, 完整逐字稿, 局内人聊聊-别把情商当讨好-守住职场边界-拒绝无效内耗-029]
+themes: [工作与职场, 情绪与反内耗, 生活感悟]
 ---
 
 # 别把情商当讨好！守住职场边界，拒绝无效内耗 - 029 — 局内人聊聊

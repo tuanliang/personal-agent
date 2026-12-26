@@ -5,8 +5,9 @@ author: Michael大麦哥 (抖音号 104274995)
 url: https://www.douyin.com/user/MS4wLjABAAAAWyj6c_4HBQvpfps4IGdAeXva2kW0I_cjzS-RALo7EW8
 status: unread
 rating: 5
-tags: [Michael大麦哥, 选题库, 视频索引, 成长感悟]
+tags: [个人成长, Michael大麦哥, 选题库, 视频索引, 成长感悟]
 ingested_at: 2026-12-25
+themes: [个人成长]
 ---
 
 # Michael大麦哥 抖音高赞个人成长视频索引清单

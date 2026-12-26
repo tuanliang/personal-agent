@@ -6,8 +6,9 @@ url: https://www.douyin.com/video/7596911470412090675
 status: unread
 rating: 5
 published_at: 2026-01-19
-tags: [Michael大麦哥, 斯多葛, 情绪管理, 逐字稿]
+tags: [情绪与反内耗, 生活感悟, Michael大麦哥, 斯多葛, 情绪管理, 逐字稿]
 ingested_at: 2026-12-25
+themes: [情绪与反内耗, 生活感悟]
 ---
 
 # Michael大麦哥：斯多葛｜5个如何应对“不公平”的方法

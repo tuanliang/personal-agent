@@ -5,7 +5,8 @@ source: 大麦哥的嘴替「麦克疯」
 episode_url: https://www.xiaoyuzhoufm.com/episode/6ad04a6de742e36efcc33a48
 minute_token: obmy1qnwp8z3944g81zy5j66
 status: unread
-tags: [小宇宙, 大麦哥, 完整逐字稿, damaige-ep31-finite-life]
+tags: [生活感悟, 个人成长, 情绪与反内耗, 小宇宙, 大麦哥, 完整逐字稿, damaige-ep31-finite-life]
+themes: [生活感悟, 个人成长, 情绪与反内耗]
 ---
 
 # EP31 我们知道生命有限，却总按照生命无限的方式生活 完整逐字稿

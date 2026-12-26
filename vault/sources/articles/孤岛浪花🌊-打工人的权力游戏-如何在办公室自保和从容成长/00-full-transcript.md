@@ -5,7 +5,8 @@ source: 孤岛浪花🌊
 episode_url: https://www.xiaoyuzhoufm.com/episode/6ada3068c96c8942ec10cd58
 minute_token: obmy1vxmhx6mv2827uv1a7w9
 status: unread
-tags: [小宇宙, 大麦哥, 完整逐字稿, 孤岛浪花🌊-打工人的权力游戏-如何在办公室自保和从容成长]
+tags: [工作与职场, 个人成长, 情绪与反内耗, 小宇宙, 大麦哥, 完整逐字稿, 孤岛浪花🌊-打工人的权力游戏-如何在办公室自保和从容成长]
+themes: [工作与职场, 个人成长, 情绪与反内耗]
 ---
 
 # 打工人的权力游戏：如何在办公室自保和从容成长 — 孤岛浪花🌊

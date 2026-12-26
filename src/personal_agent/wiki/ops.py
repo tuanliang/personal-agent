@@ -98,38 +98,104 @@ class WikiEngine:
         self._append_index_entry(f"sources/articles/{target.name}", title)
         return target
 
+    def list_theme_tags(self) -> list[dict[str, object]]:
+        """Aggregate canonical theme tags across vault/sources/** with document counts and previews."""
+        sources_dir = self.vault_root / "sources"
+        if not sources_dir.exists():
+            return []
+
+        tag_map: dict[str, list[dict[str, object]]] = {}
+        for path in sorted(sources_dir.rglob("*.md")):
+            meta, _ = parse_markdown_document(path.read_text(encoding="utf-8"))
+            themes = meta.get("themes")
+            if not isinstance(themes, list) or not themes:
+                themes = meta.get("tags") if isinstance(meta.get("tags"), list) else []
+            clean_themes = [str(t).strip() for t in themes if str(t).strip()]
+            if not clean_themes:
+                continue
+
+            rel_path = str(path.relative_to(self.vault_root))
+            display_title = str(
+                meta.get("title")
+                or (path.parent.name if path.stem == "00-full-transcript" else path.stem)
+            )
+            doc_info: dict[str, object] = {
+                "rel_path": rel_path,
+                "title": display_title,
+                "source": str(meta.get("source") or meta.get("author") or ""),
+                "themes": clean_themes,
+                "status": str(meta.get("status") or ""),
+            }
+            for tag in clean_themes:
+                tag_map.setdefault(tag, []).append(doc_info)
+
+        result = [
+            {"tag": tag, "count": len(docs), "docs": docs}
+            for tag, docs in sorted(tag_map.items(), key=lambda kv: (-len(kv[1]), kv[0]))
+        ]
+        return result
+
     def query_wiki(
         self,
         query: str,
         inline_char_limit: int = 420,
         max_hits: int = 5,
+        tags: list[str] | None = None,
     ) -> list[ContextHit]:
-        """Search across the vault and return Inline excerpts with Spill pointers for long docs."""
+        """Search across the vault (optionally boosted by theme tags) and return Inline & Spill excerpts."""
         keywords = [tok.lower() for tok in query.replace("，", " ").replace("：", " ").split() if tok.strip()]
-        if not keywords:
+        if not keywords and query.strip():
             keywords = [query.strip().lower()]
+        tag_set = {str(t).strip().lower() for t in (tags or []) if str(t).strip()}
 
-        scored: list[tuple[int, Path, str]] = []
+        scored: list[tuple[int, Path, str, dict[str, object], str]] = []
         for md_path in sorted(self.vault_root.rglob("*.md")):
             rel_parts = md_path.relative_to(self.vault_root).parts
             if rel_parts and rel_parts[0] in ("skills", "logs"):
                 continue
             raw = md_path.read_text(encoding="utf-8")
-            haystack = (md_path.stem + "\n" + raw).lower()
-            score = sum(3 if kw in md_path.stem.lower() else (1 if kw in haystack else 0) for kw in keywords)
+            meta, body = parse_markdown_document(raw)
+            display_title = str(
+                meta.get("title")
+                or (md_path.parent.name if md_path.stem == "00-full-transcript" else md_path.stem)
+            )
+            haystack = (display_title + "\n" + md_path.stem + "\n" + raw[:6000]).lower()
+
+            score = 0
+            # Theme / tag match gets strong priority when user selects tags
+            if tag_set:
+                doc_themes = meta.get("themes") if isinstance(meta.get("themes"), list) else []
+                doc_tags = meta.get("tags") if isinstance(meta.get("tags"), list) else []
+                theme_lowers = {str(t).strip().lower() for t in doc_themes}
+                tag_lowers = {str(t).strip().lower() for t in doc_tags}
+                score += 8 * len(tag_set & theme_lowers)
+                score += 3 * len(tag_set & (tag_lowers - theme_lowers))
+
+            for kw in keywords:
+                if kw in display_title.lower() or kw in md_path.stem.lower():
+                    score += 3
+                elif kw in haystack:
+                    score += 1
+
             # Substring match fallback for CJK phrases without spaces
-            if score == 0:
+            if score == 0 and query.strip():
                 for chunk in self._cjk_bigrams(query):
                     if chunk in haystack:
                         score += 1
+
             if score > 0:
-                scored.append((score, md_path, raw))
+                scored.append((score, md_path, display_title, meta, body))
 
         scored.sort(key=lambda item: item[0], reverse=True)
         hits: list[ContextHit] = []
-        for _, path, raw in scored[:max_hits]:
-            meta, body = parse_markdown_document(raw)
+        for _, path, display_title, _, body in scored[:max_hits]:
             clean_body = body.strip()
+            # For long ASR transcripts, skip header boilerplate and jump to spoken text
+            if "## 全文" in clean_body:
+                after_full = clean_body.split("## 全文", 1)[1].strip()
+                if "Speaker " in after_full:
+                    after_full = after_full[after_full.find("Speaker ") :]
+                clean_body = after_full
             spilled = len(clean_body) > inline_char_limit
             excerpt = clean_body[:inline_char_limit].rstrip()
             if spilled:
@@ -138,7 +204,7 @@ class WikiEngine:
             hits.append(
                 ContextHit(
                     rel_path=str(path.relative_to(self.vault_root)),
-                    title=str(meta.get("title") or path.stem),
+                    title=display_title,
                     inline_excerpt=excerpt,
                     spilled=spilled,
                     full_chars=len(clean_body),

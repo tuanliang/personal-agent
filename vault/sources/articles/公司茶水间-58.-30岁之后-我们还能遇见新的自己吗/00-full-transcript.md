@@ -5,7 +5,8 @@ source: 公司茶水间
 episode_url: https://www.xiaoyuzhoufm.com/episode/6a61bcfaa3fec224d5a2136a
 minute_token: obmy1urz3d72rrobhp2l8c4f
 status: unread
-tags: [小宇宙, 大麦哥, 完整逐字稿, 公司茶水间-58.-30岁之后-我们还能遇见新的自己吗]
+tags: [工作与职场, 个人成长, 生活感悟, 小宇宙, 大麦哥, 完整逐字稿, 公司茶水间-58.-30岁之后-我们还能遇见新的自己吗]
+themes: [工作与职场, 个人成长, 生活感悟]
 ---
 
 # 58. 30岁之后，我们还能遇见新的自己吗？ — 公司茶水间

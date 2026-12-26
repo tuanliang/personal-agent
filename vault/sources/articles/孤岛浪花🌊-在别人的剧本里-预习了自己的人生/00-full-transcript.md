@@ -5,7 +5,8 @@ source: 孤岛浪花🌊
 episode_url: https://www.xiaoyuzhoufm.com/episode/6b11366b1cf81347ed7fdf86
 minute_token: obmy1wqt664el9r5k69rk9er
 status: unread
-tags: [小宇宙, 大麦哥, 完整逐字稿, 孤岛浪花🌊-在别人的剧本里-预习了自己的人生]
+tags: [工作与职场, 个人成长, 小宇宙, 大麦哥, 完整逐字稿, 孤岛浪花🌊-在别人的剧本里-预习了自己的人生]
+themes: [工作与职场, 个人成长]
 ---
 
 # 在别人的剧本里，预习了自己的人生 — 孤岛浪花🌊

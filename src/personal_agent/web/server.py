@@ -93,9 +93,9 @@ class PersonalAgentWebApp:
             style_meta, style_body = parse_markdown_document(style_raw) if style_raw else ({}, "")
             pairs_raw = pairs_path.read_text(encoding="utf-8") if pairs_path.exists() else ""
 
-            oral_samples = list((self.vault_root / "sources" / "oral-samples").glob("*.md"))
-            scripts = list((self.vault_root / "writing" / "scripts").glob("*.md"))
-            articles = list((self.vault_root / "sources" / "articles").glob("*.md"))
+            oral_samples = list((self.vault_root / "sources" / "oral-samples").rglob("*.md"))
+            scripts = list((self.vault_root / "writing" / "scripts").rglob("*.md"))
+            articles = list((self.vault_root / "sources" / "articles").rglob("*.md"))
             unread_cnt = 0
             for art in articles:
                 m, _ = parse_markdown_document(art.read_text(encoding="utf-8"))
@@ -263,15 +263,24 @@ class PersonalAgentWebApp:
 
     def draft_oral_script(self, payload: dict[str, Any]) -> dict[str, Any]:
         topic = str(payload.get("topic") or "").strip()
+        raw_tags = payload.get("tags")
+        selected_tags = [str(t).strip() for t in raw_tags if str(t).strip()] if isinstance(raw_tags, list) else []
+        if not topic and not selected_tags:
+            raise ValueError("请输入本期口播主题，或至少选择一个主题标签。")
         if not topic:
-            raise ValueError("请输入本期口播主题。")
+            topic = f"聊聊关于「{'、'.join(selected_tags[:2])}」的一件最近小事"
         settings = self.settings_store.load()
-        minutes = float(payload.get("duration_minutes") or 2.5)
+        minutes = float(payload.get("duration_minutes") or 5.0)
         cpm = int(payload.get("chars_per_minute") or settings.speaking_cpm)
 
         with self._lock:
             writer = OralScriptWriter(self.vault_root, llm=self._make_llm("worker"))
-            bundle = writer.generate_script(topic=topic, duration_minutes=minutes, chars_per_minute=cpm)
+            bundle = writer.generate_script(
+                topic=topic,
+                duration_minutes=minutes,
+                chars_per_minute=cpm,
+                selected_tags=selected_tags,
+            )
             rel_path = str(bundle.output_path.relative_to(self.vault_root))
             return {
                 "rel_path": rel_path,
@@ -281,6 +290,7 @@ class PersonalAgentWebApp:
                 "teleprompter_script": bundle.teleprompter_script,
                 "short_hook_script": bundle.short_hook_script,
                 "referenced_wiki_paths": bundle.referenced_wiki_paths,
+                "selected_tags": selected_tags,
                 "audit": asdict(bundle.audit),
             }
 
@@ -403,23 +413,43 @@ class PersonalAgentWebApp:
 
     # ─── LLM-Wiki & Vault Browser ──────────────────────────────────────────
 
-    def get_wiki_tree(self) -> dict[str, Any]:
+    def get_wiki_tags(self) -> dict[str, Any]:
+        wiki = WikiEngine(self.vault_root, llm=self._make_llm("worker"))
+        tags = wiki.list_theme_tags()
+        return {"tags": tags}
+
+    def get_wiki_tree(self, tag_filter: str = "") -> dict[str, Any]:
         groups: dict[str, list[dict[str, Any]]] = {}
+        clean_filter = tag_filter.strip()
         for path in sorted(self.vault_root.rglob("*.md")):
             rel = path.relative_to(self.vault_root)
             parts = rel.parts
             domain = parts[0] if len(parts) > 1 else "root"
             meta, _ = parse_markdown_document(path.read_text(encoding="utf-8"))
+            themes = meta.get("themes") if isinstance(meta.get("themes"), list) else []
+            tags = meta.get("tags") if isinstance(meta.get("tags"), list) else []
+            theme_list = [str(t) for t in themes if str(t).strip()]
+            all_tags = theme_list + [str(t) for t in tags if str(t).strip() and str(t) not in theme_list]
+
+            if clean_filter and clean_filter not in all_tags:
+                continue
+
             badge = ""
             if parts[0] == "ideas":
-                badge = "人工保护区"
+                badge = "人工保护"
             elif parts[0] == "sources":
-                badge = "只读层"
+                badge = "素材只读"
+
+            fallback_name = path.parent.name if path.stem == "00-full-transcript" else path.stem
+            title = str(meta.get("title") or meta.get("topic") or fallback_name)
             groups.setdefault(domain, []).append(
                 {
                     "rel_path": str(rel),
-                    "name": path.stem,
-                    "title": str(meta.get("title") or meta.get("topic") or path.stem),
+                    "name": title if path.stem == "00-full-transcript" else fallback_name,
+                    "title": title,
+                    "source": str(meta.get("source") or meta.get("author") or ""),
+                    "themes": theme_list,
+                    "tags": all_tags,
                     "status": str(meta.get("status") or ""),
                     "badge": badge,
                 }
@@ -634,7 +664,10 @@ def create_http_server(
                     rel = (query.get("path") or [""])[0]
                     self._send_json(app.get_oral_script(rel))
                 elif path == "/api/wiki/tree":
-                    self._send_json(app.get_wiki_tree())
+                    tag_q = (query.get("tag") or [""])[0]
+                    self._send_json(app.get_wiki_tree(tag_filter=tag_q))
+                elif path == "/api/wiki/tags":
+                    self._send_json(app.get_wiki_tags())
                 elif path == "/api/wiki/doc":
                     rel = (query.get("path") or [""])[0]
                     self._send_json(app.get_wiki_doc(rel))

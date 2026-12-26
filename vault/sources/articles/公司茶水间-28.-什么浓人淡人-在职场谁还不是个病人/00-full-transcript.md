@@ -5,7 +5,8 @@ source: 公司茶水间
 episode_url: https://www.xiaoyuzhoufm.com/episode/664a878a61484b6319f26368
 minute_token: obmy1ri97kjql2c1m82226vq
 status: unread
-tags: [小宇宙, 大麦哥, 完整逐字稿, 公司茶水间-28.-什么浓人淡人-在职场谁还不是个病人]
+tags: [工作与职场, 情绪与反内耗, 生活感悟, 小宇宙, 大麦哥, 完整逐字稿, 公司茶水间-28.-什么浓人淡人-在职场谁还不是个病人]
+themes: [工作与职场, 情绪与反内耗, 生活感悟]
 ---
 
 # 28. 什么浓人淡人，在职场谁还不是个病人！ — 公司茶水间

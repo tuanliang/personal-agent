@@ -5,7 +5,8 @@ source: 岩中花述
 episode_url: https://www.xiaoyuzhoufm.com/episode/67eb91c10decaeb094327570
 minute_token: obmy1s23m9eyaee3l176b28d
 status: unread
-tags: [小宇宙, 大麦哥, 完整逐字稿, 岩中花述-S7E3-鲁豫对话李翊云-有些艰难无法走出-我始终与其共处]
+tags: [人物与深度对谈, 生活感悟, 情绪与反内耗, 小宇宙, 大麦哥, 完整逐字稿, 岩中花述-S7E3-鲁豫对话李翊云-有些艰难无法走出-我始终与其共处]
+themes: [人物与深度对谈, 生活感悟, 情绪与反内耗]
 ---
 
 # S7E3 鲁豫对话李翊云 | 有些艰难无法走出，我始终与其共处 — 岩中花述

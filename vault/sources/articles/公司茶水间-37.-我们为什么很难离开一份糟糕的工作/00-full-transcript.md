@@ -5,7 +5,8 @@ source: 公司茶水间
 episode_url: https://www.xiaoyuzhoufm.com/episode/6819468b7450549f9a8749de
 minute_token: obmy1sa6n1u45i8zua2a47ut
 status: unread
-tags: [小宇宙, 大麦哥, 完整逐字稿, 公司茶水间-37.-我们为什么很难离开一份糟糕的工作]
+tags: [工作与职场, 生活感悟, 个人成长, 小宇宙, 大麦哥, 完整逐字稿, 公司茶水间-37.-我们为什么很难离开一份糟糕的工作]
+themes: [工作与职场, 生活感悟, 个人成长]
 ---
 
 # 37. 我们为什么很难离开一份糟糕的工作？ — 公司茶水间

@@ -5,7 +5,8 @@ source: 公司茶水间
 episode_url: https://www.xiaoyuzhoufm.com/episode/6a3e36802e335a35a809c5a3
 minute_token: obmy1uk9jmb9n815363nid2y
 status: unread
-tags: [小宇宙, 大麦哥, 完整逐字稿, 公司茶水间-54.-大学肄业和博士毕业-会活出截然不同的人生吗]
+tags: [个人成长, 工作与职场, 亲密关系与社交, 小宇宙, 大麦哥, 完整逐字稿, 公司茶水间-54.-大学肄业和博士毕业-会活出截然不同的人生吗]
+themes: [个人成长, 工作与职场, 亲密关系与社交]
 ---
 
 # 54. 大学肄业和博士毕业，会活出截然不同的人生吗？ — 公司茶水间

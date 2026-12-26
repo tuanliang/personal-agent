@@ -5,7 +5,8 @@ source: 职业离想
 episode_url: https://www.xiaoyuzhoufm.com/episode/6a368cf875ba9e0c53366331
 minute_token: obmy1uyi4gotcd5il85qdwmb
 status: unread
-tags: [小宇宙, 大麦哥, 完整逐字稿, 职业离想-Vol.201-对话姜旭-被高考光荣榜禁锢的人生-也给了TA摆脱不了的牛马宿命]
+tags: [个人成长, 工作与职场, 生活感悟, 小宇宙, 大麦哥, 完整逐字稿, 职业离想-Vol.201-对话姜旭-被高考光荣榜禁锢的人生-也给了TA摆脱不了的牛马宿命]
+themes: [个人成长, 工作与职场, 生活感悟]
 ---
 
 # Vol.201 对话姜旭：被高考光荣榜禁锢的人生，也给了TA摆脱不了的牛马宿命 — 职业离想

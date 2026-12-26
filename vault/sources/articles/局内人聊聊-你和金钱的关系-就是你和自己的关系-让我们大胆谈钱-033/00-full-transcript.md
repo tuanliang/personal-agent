@@ -5,7 +5,8 @@ source: 局内人聊聊
 episode_url: https://www.xiaoyuzhoufm.com/episode/6ac355d0e742e36efcbe90dc
 minute_token: obmy1vrr7hq7ge35wu795lux
 status: unread
-tags: [小宇宙, 大麦哥, 完整逐字稿, 局内人聊聊-你和金钱的关系-就是你和自己的关系-让我们大胆谈钱-033]
+tags: [赚钱与财富, 工作与职场, 亲密关系与社交, 小宇宙, 大麦哥, 完整逐字稿, 局内人聊聊-你和金钱的关系-就是你和自己的关系-让我们大胆谈钱-033]
+themes: [赚钱与财富, 工作与职场, 亲密关系与社交]
 ---
 
 # 你和金钱的关系，就是你和自己的关系：让我们大胆谈钱！-033 — 局内人聊聊

@@ -5,8 +5,9 @@ episode_url: https://www.xiaoyuzhoufm.com/episode/6b2e271fb49fa4e70d41ccdf
 duration: 1h33min12s
 speakers: [付宇, 万雨尘]
 status: unread
-tags: [小宇宙, 轻刀快马, 完整逐字稿]
+tags: [生活感悟, AI与时代, 人物与深度对谈, 小宇宙, 轻刀快马, 完整逐字稿]
 ingested_at: 2026-12-25
+themes: [生活感悟, AI与时代, 人物与深度对谈]
 ---
 
 # 轻刀快马 155 完整逐字稿（93 分钟全量）

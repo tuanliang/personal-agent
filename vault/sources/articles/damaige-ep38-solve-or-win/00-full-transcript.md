@@ -5,7 +5,8 @@ source: 大麦哥的嘴替「麦克疯」
 episode_url: https://www.xiaoyuzhoufm.com/episode/6b1cc00a8b841ef58e60d1ff
 minute_token: obmy1qrp86eg358az78tym1n
 status: unread
-tags: [小宇宙, 大麦哥, 完整逐字稿, damaige-ep38-solve-or-win]
+tags: [亲密关系与社交, 情绪与反内耗, AI与时代, 小宇宙, 大麦哥, 完整逐字稿, damaige-ep38-solve-or-win]
+themes: [亲密关系与社交, 情绪与反内耗, AI与时代]
 ---
 
 # EP38 你是想解决问题，还是想赢 完整逐字稿

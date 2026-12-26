@@ -2,8 +2,9 @@
 type: oral-sample
 title: 老板加量不加价怎么办
 source_role: reference
-tags: [职场应对, 优先级沟通, 反爽文, 理性思考]
+tags: [工作与职场, 生活感悟, 个人成长, 职场应对, 优先级沟通, 反爽文, 理性思考]
 ingested_at: 2026-12-25
+themes: [工作与职场, 生活感悟, 个人成长]
 ---
 
 # 老板加量不加价怎么办

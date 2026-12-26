@@ -6,8 +6,9 @@ url: https://www.douyin.com/video/7659305328269380906
 status: unread
 rating: 5
 published_at: 2026-07-06
-tags: [Michael大麦哥, 自我成长, 允许成为自己, 逐字稿]
+tags: [个人成长, Michael大麦哥, 自我成长, 允许成为自己, 逐字稿]
 ingested_at: 2026-12-25
+themes: [个人成长]
 ---
 
 # Michael大麦哥：一封来自Alex的信

@@ -102,23 +102,29 @@ class OralScriptWriter:
     def generate_script(
         self,
         topic: str,
-        duration_minutes: float = 2.5,
+        duration_minutes: float = 5.0,
         chars_per_minute: int = 220,
+        selected_tags: list[str] | None = None,
     ) -> OralScriptBundle:
+        clean_tags = [str(t).strip() for t in (selected_tags or []) if str(t).strip()]
         target_chars = max(220, int(duration_minutes * chars_per_minute))
-        wiki_hits = self.wiki.query_wiki(topic, inline_char_limit=300, max_hits=4)
+        query_seed = topic.strip() or " ".join(clean_tags)
+        wiki_hits = self.wiki.query_wiki(query_seed, inline_char_limit=360, max_hits=5, tags=clean_tags)
+        user_profile = self._read_optional(self.vault_root / "USER.md")
         voice_profile = self._read_optional(self.vault_root / "craft" / "voice" / "my-oral-style.md")
         golden_pairs = self._read_optional(self.vault_root / "craft" / "voice" / "golden-pairs.md")
         writing_rules = self._read_optional(self.vault_root / "writing" / "AGENTS.md")
 
-        outline_card = self._build_outline_card(topic, target_chars, duration_minutes, wiki_hits)
+        outline_card = self._build_outline_card(topic, target_chars, duration_minutes, wiki_hits, clean_tags)
         raw_draft = self._draft_full_script(
             topic=topic,
             target_chars=target_chars,
             wiki_hits=wiki_hits,
+            user_profile=user_profile,
             voice_profile=voice_profile,
             golden_pairs=golden_pairs,
             writing_rules=writing_rules,
+            selected_tags=clean_tags,
         )
         full_script, audit = sanitize_and_audit_oral_text(
             raw_draft,
@@ -127,13 +133,13 @@ class OralScriptWriter:
         teleprompter = self._to_teleprompter_version(full_script)
         short_hook = self._to_short_video_hook(topic, full_script)
 
-        slug = slugify(topic)
+        slug = slugify(topic or "-".join(clean_tags) or "oral-script")
         date_prefix = datetime.now(timezone.utc).strftime("%Y%m%d")
         out_path = self.vault_root / "writing" / "scripts" / f"{date_prefix}-{slug}.md"
         self.wiki.guard.check_write(out_path, actor="agent")
 
         ref_paths = [hit.rel_path for hit in wiki_hits]
-        meta = {
+        meta: dict[str, object] = {
             "type": "oral-script",
             "topic": topic,
             "status": "draft",
@@ -143,6 +149,8 @@ class OralScriptWriter:
             "wiki_refs": ref_paths,
             "created_at": datetime.now(timezone.utc).strftime("%Y-%m-%d"),
         }
+        if clean_tags:
+            meta["themes"] = clean_tags
         wikilinks_str = " ".join(f"[[{Path(p).stem}]]" for p in ref_paths) or "[[my-oral-style]]"
         body = (
             f"# 口播脚本：{topic}\n\n"
@@ -175,11 +183,13 @@ class OralScriptWriter:
         target_chars: int,
         duration_minutes: float,
         wiki_hits: list[ContextHit],
+        selected_tags: list[str] | None = None,
     ) -> str:
-        ref_note = f"串联你记过的《{wiki_hits[0].title}》" if wiki_hits else "按你的反常识痛点开场模板"
+        tag_note = f"按「{' / '.join(selected_tags)}」主题" if selected_tags else ""
+        ref_note = f"参考了你库里的《{wiki_hits[0].title}》等 {len(wiki_hits)} 篇素材" if wiki_hits else "从具体生活小事切入"
         return (
-            f"选题「{topic}」已备好骨架：{ref_note}切入，拆为「真实痛点切片 -> 踩坑反转 -> 两步落地做法」三段，"
-            f"目标约 {target_chars} 字（{duration_minutes:.1f} 分钟）。可直接审阅逐字稿或告诉我需调整哪个论点。"
+            f"{tag_note}选题「{topic}」已备好：{ref_note}，按「具体小事现场 -> 真实窘迫心理 -> 慢慢绕出来的那一点 -> 生活画面收尾」铺开，"
+            f"目标约 {target_chars} 字（{duration_minutes:.1f} 分钟）。"
         )
 
     def _draft_full_script(
@@ -187,53 +197,60 @@ class OralScriptWriter:
         topic: str,
         target_chars: int,
         wiki_hits: list[ContextHit],
+        user_profile: str,
         voice_profile: str,
         golden_pairs: str,
         writing_rules: str,
+        selected_tags: list[str] | None = None,
     ) -> str:
         personal_notes = "\n".join(
-            f"- [{h.rel_path}] {h.inline_excerpt}" for h in wiki_hits
-        ) or "- 暂无直接历史笔记，聚焦第一人称真实生活体感展开。"
+            f"- [{h.title} | {h.rel_path}] {h.inline_excerpt}" for h in wiki_hits
+        ) or "- 暂无直接历史笔记，聚焦第一人称真实生活小事展开。"
+        tags_line = "、".join(selected_tags or []) or "未限定（按主题自动检索）"
 
         live = self.llm.complete(
             system_prompt=(
-                "你是用户的专属口播撰稿分身。严格遵守用户的个人声纹档案与黄金对照样本，"
-                "用自然上口的第一人称口语写出逐字稿。只输出口播正文段落，不要加小标题或寒暄。"
+                "你是用户的口播撰稿搭档，必须完全像真人对着镜头和同龄朋友深夜聊天一样说话，绝不能有写文章或 AI 念稿味。\n"
+                "硬性铁律：\n"
+                "1. 开场必须直接讲一件具体时间、地点、动作的真实生活小事（例如：上周五晚上十一点多、昨天开完会走出会议室），禁止用「今天我们来聊聊」「你有没有发现」这类播音/公众号开场。\n"
+                "2. 严格贴合用户身份画像（如 26 岁大厂程序员的真实日常与自嘲），多暴露自己当时的窘迫、纠结、没想明白，严禁站在过来人高位说教、严禁总结「第一点/第二点/第三点」工整方法论。\n"
+                "3. 自然保留口语助词和停顿修正（「其实吧」「说真的」「你想想」「怎么说呢」「哎」「对吧」「呢」「啊」「我一开始也以为……后来发现根本不是」），像聊天一样有呼吸感。\n"
+                "4. 结尾不要升华喊口号（禁止「愿你成为更好的自己」「所以请珍惜当下」），直接落回一个日常小画面自然结束。\n"
+                "5. 只输出可以直接开口念的口播正文段落，不要加任何小标题、序号或寒暄。"
             ),
             user_prompt=(
                 f"【口播主题】：{topic}\n"
+                f"【选中的主题标签】：{tags_line}\n"
                 f"【目标字数】：约 {target_chars} 字\n"
-                f"【子域写作规范】：\n{writing_rules[:1200]}\n"
-                f"【个人声纹档案】：\n{voice_profile[:2400]}\n"
-                f"【原声黄金对照】：\n{golden_pairs[:1600]}\n"
-                f"【用户过往相关记录】：\n{personal_notes}\n"
+                f"【创作者身份与反爹味红线】：\n{user_profile[:1400]}\n"
+                f"【个人声纹档案】：\n{voice_profile[:2000]}\n"
+                f"【原声黄金对照】：\n{golden_pairs[:1400]}\n"
+                f"【本地参考文稿（请吸收角度和聊天感，切忌生硬复述或照搬）】：\n{personal_notes}\n"
+                f"【子域写作规范】：\n{writing_rules[:600]}\n"
             ),
-            temperature=0.55,
+            temperature=0.68,
         )
         if live:
             return live
 
-        # Offline structured synthesis strictly adhering to extracted connectors & cadence
+        # Offline fallback when no API key is configured: keep it warm, concrete, and clearly tagged
         connectors = self._extract_preferred_connectors(voice_profile)
         c1 = connectors[0] if len(connectors) > 0 else "说白了"
-        c2 = connectors[1] if len(connectors) > 1 else "我后来发现"
-        c3 = connectors[2] if len(connectors) > 2 else "更有意思的是"
-        personal_anchor = ""
+        c2 = connectors[1] if len(connectors) > 1 else "其实吧"
+        c3 = connectors[2] if len(connectors) > 2 else "说真的"
+        ref_line = ""
         if wiki_hits:
-            snippet = re.sub(r"\s+", " ", wiki_hits[0].inline_excerpt)
-            snippet = re.sub(r"\[Spill:.*?\]", "", snippet).strip("# -")[:56]
-            personal_anchor = f"我之前在笔记里专门记过一笔，{snippet}。"
+            ref_titles = "》《".join(h.title[:18] for h in wiki_hits[:2])
+            ref_line = f"我前两天刚好听播客刷到《{ref_titles}》，里面聊到的那种体感，跟我自己最近经历的事几乎一模一样。"
 
         paragraphs = [
-            f"不知道你有没有这种感觉，每次一提到「{topic}」，很多人第一反应就是先去搜一堆复杂的教程和工具。"
-            f"但折腾一圈下来，真正卡住我们的往往根本不是工具不够强，而是启动那一下的摩擦力太大了。",
-            f"{c1}，我自己前阵子也踩过一模一样的坑。{personal_anchor}"
-            f"一开始总想一步到位搭个完美体系，结果光整理规则就耗光了精力，正事反而一件没推进。",
-            f"{c2}，真正能长期跑通的做法其实特别简单，就抓两件事。"
-            f"第一件，把记录和启动的门槛压到最低，脑子里冒出念头的时候，一句话先扔进收件箱，别在半路纠结格式。"
-            f"第二件，{c3}，把你本来每天就在做的动作顺手接上沉淀，写完改完顺手留个痕迹，让经验自己长出来，而不是硬逼自己每天打卡。",
-            f"我试下来最大的真实体感就是，当你不再追求表面上的完美仪式感，「{topic}」反而一下子就顺了。"
-            f"如果你最近也在这件事上反复内耗，不妨今晚就挑最小的一步先跑起来试试。",
+            f"上周五晚上九点多，我改完手头最后一个 bug，盯着屏幕发了大概十分钟呆，脑子里突然冒出来一件事，就是关于「{topic}」。",
+            f"{c1}，以前一碰到这种事，我第一反应都是去搜别人总结好的完美方法，想着照着做就能立刻解决。{ref_line}"
+            f"结果折腾一圈下来，道理懂了一大堆，可真轮到自己过日子的时候，还是卡在原地动不了，对吧？",
+            f"{c2}，我后来慢慢觉得，卡住我们的根本不是懂的道理太少，而是老想一下子把所有事都安排得明明白白。"
+            f"你想想啊，白天上班已经够耗神了，下班还要逼自己按什么完美计划打卡，脑子肯定本能地想逃，这真不是矫情。",
+            f"{c3}，我现在也没觉得自己完全想通了，只是比前阵子松弛了一点。碰到搞不定的事，就先别急着给自己贴标签，挑眼前最顺手的一件小事做完，剩下的明天再说。"
+            f"昨天想到这儿，我直接把电脑合上，下楼买了个烤肠，在路边吹着风吃完才回家。",
         ]
         return "\n\n".join(paragraphs)
 

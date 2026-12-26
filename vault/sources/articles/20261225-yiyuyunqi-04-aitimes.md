@@ -7,8 +7,9 @@ status: unread
 rating: 5
 likes: 237
 published_at: 2026-12-16
-tags: [一隅云起, AI时代, 资本积累, 从容, 成长感悟]
+tags: [个人成长, 赚钱与财富, AI与时代, 一隅云起, AI时代, 资本积累, 从容, 成长感悟]
 ingested_at: 2026-12-25
+themes: [个人成长, 赚钱与财富, AI与时代]
 ---
 
 # 一隅云起：如何面对AI时代？

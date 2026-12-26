@@ -5,7 +5,8 @@ source: 公司茶水间
 episode_url: https://www.xiaoyuzhoufm.com/episode/669d949e16ed944bd7b7173d
 minute_token: obmy1rzp4619b1ezqw75zeul
 status: unread
-tags: [小宇宙, 大麦哥, 完整逐字稿, 公司茶水间-33.-问问大家-人生怎么选才有正确选项啊]
+tags: [个人成长, 工作与职场, 情绪与反内耗, 小宇宙, 大麦哥, 完整逐字稿, 公司茶水间-33.-问问大家-人生怎么选才有正确选项啊]
+themes: [个人成长, 工作与职场, 情绪与反内耗]
 ---
 
 # 33. 问问大家，人生怎么选才有正确选项啊！ — 公司茶水间

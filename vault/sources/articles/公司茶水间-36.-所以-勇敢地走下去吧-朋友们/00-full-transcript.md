@@ -5,7 +5,8 @@ source: 公司茶水间
 episode_url: https://www.xiaoyuzhoufm.com/episode/67158edbedb5ad730bb85f49
 minute_token: obmy1r3a4dlij775omif72ez
 status: unread
-tags: [小宇宙, 大麦哥, 完整逐字稿, 公司茶水间-36.-所以-勇敢地走下去吧-朋友们]
+tags: [工作与职场, 亲密关系与社交, 个人成长, 小宇宙, 大麦哥, 完整逐字稿, 公司茶水间-36.-所以-勇敢地走下去吧-朋友们]
+themes: [工作与职场, 亲密关系与社交, 个人成长]
 ---
 
 # 36. 所以，勇敢地走下去吧，朋友们！ — 公司茶水间

@@ -5,7 +5,8 @@ source: 公司茶水间
 episode_url: https://www.xiaoyuzhoufm.com/episode/663811d83acbb043b5991b07
 minute_token: obmy1repwbyen9v56p136162
 status: unread
-tags: [小宇宙, 大麦哥, 完整逐字稿, 公司茶水间-26.-从今天起-我不要做情绪稳定的打工人了]
+tags: [工作与职场, 情绪与反内耗, 生活感悟, 小宇宙, 大麦哥, 完整逐字稿, 公司茶水间-26.-从今天起-我不要做情绪稳定的打工人了]
+themes: [工作与职场, 情绪与反内耗, 生活感悟]
 ---
 
 # 26. 从今天起，我不要做情绪稳定的打工人了！ — 公司茶水间

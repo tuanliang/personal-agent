@@ -5,7 +5,8 @@ source: 局内人聊聊
 episode_url: https://www.xiaoyuzhoufm.com/episode/6a8b9b5eef65145dfcc431bc
 minute_token: obmy1v2vtts5uhq7uq63cc23
 status: unread
-tags: [小宇宙, 大麦哥, 完整逐字稿, 局内人聊聊-三十多岁还活不明白-你的人生-有多少选择是为别人做的-狂喜番外]
+tags: [个人成长, 生活感悟, 情绪与反内耗, 小宇宙, 大麦哥, 完整逐字稿, 局内人聊聊-三十多岁还活不明白-你的人生-有多少选择是为别人做的-狂喜番外]
+themes: [个人成长, 生活感悟, 情绪与反内耗]
 ---
 
 # 三十多岁还活不明白：你的人生，有多少选择是为别人做的？-狂喜番外 — 局内人聊聊

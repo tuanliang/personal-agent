@@ -7,8 +7,9 @@ status: unread
 rating: 4
 likes: 323
 published_at: 2026-11-30
-tags: [一隅云起, 亲密关系, 独立, 自我]
+tags: [个人成长, 亲密关系与社交, 一隅云起, 亲密关系, 独立, 自我]
 ingested_at: 2026-12-25
+themes: [个人成长, 亲密关系与社交]
 ---
 
 # 一隅云起：吸引力的悖论

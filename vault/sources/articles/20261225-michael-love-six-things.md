@@ -9,8 +9,9 @@ status: unread
 rating: 5
 likes: 16185000
 duration: 36分30秒
-tags: [Michael大麦哥, 亲密关系, 独处, 成长感悟, 完整文稿]
+tags: [亲密关系与社交, 生活感悟, 个人成长, Michael大麦哥, 亲密关系, 独处, 成长感悟, 完整文稿]
 ingested_at: 2026-12-25
+themes: [亲密关系与社交, 生活感悟, 个人成长]
 ---
 
 # Michael大麦哥：关于爱情，我终于想明白了几件事

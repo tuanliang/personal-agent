@@ -5,7 +5,8 @@ source: 公司茶水间
 episode_url: https://www.xiaoyuzhoufm.com/episode/6a0e7669e1eb34a939ce9391
 minute_token: obmy1ti81cs7537gw8799qe2
 status: unread
-tags: [小宇宙, 大麦哥, 完整逐字稿, 公司茶水间-49.-杂活都被AI卷走-我们从哪练出-判断力]
+tags: [工作与职场, AI与时代, 个人成长, 小宇宙, 大麦哥, 完整逐字稿, 公司茶水间-49.-杂活都被AI卷走-我们从哪练出-判断力]
+themes: [工作与职场, AI与时代, 个人成长]
 ---
 
 # 49. 杂活都被AI卷走，我们从哪练出“判断力"？ — 公司茶水间

@@ -5,7 +5,8 @@ source: 轻刀快马
 episode_url: https://www.xiaoyuzhoufm.com/episode/6a566acfca0de6c44ae726c6
 minute_token: obmy1uk454rj516gi4448374
 status: unread
-tags: [小宇宙, 大麦哥, 完整逐字稿, 轻刀快马-146-我们的生活从来不是-计算-出来的]
+tags: [生活感悟, 个人成长, 工作与职场, 小宇宙, 大麦哥, 完整逐字稿, 轻刀快马-146-我们的生活从来不是-计算-出来的]
+themes: [生活感悟, 个人成长, 工作与职场]
 ---
 
 # 146 我们的生活从来不是「计算」出来的 — 轻刀快马

@@ -5,7 +5,8 @@ source: 局内人聊聊
 episode_url: https://www.xiaoyuzhoufm.com/episode/6ae7da4ec96c8942ec15bad5
 minute_token: obmy1wgla4i3357mwa9eqbt6
 status: unread
-tags: [小宇宙, 大麦哥, 完整逐字稿, 局内人聊聊-职场压力肥-从来不是意志力的错-情绪胖调节指南-035]
+tags: [情绪与反内耗, 工作与职场, 生活感悟, 小宇宙, 大麦哥, 完整逐字稿, 局内人聊聊-职场压力肥-从来不是意志力的错-情绪胖调节指南-035]
+themes: [情绪与反内耗, 工作与职场, 生活感悟]
 ---
 
 # 职场压力肥，从来不是意志力的错：情绪胖调节指南-035 — 局内人聊聊

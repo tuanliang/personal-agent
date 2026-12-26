@@ -7,7 +7,12 @@ const state = {
   originalDraftSnapshot: '',
   activeScriptData: null,
   activeVariant: 'full',
-  activeWikiPath: 'AGENTS.md',
+  activeWikiPath: 'USER.md',
+  themeTags: [],
+  selectedOralTags: new Set(),
+  activeWikiTag: '',
+  wikiSearchQuery: '',
+  wikiTreeCache: null,
   tpScrolling: false,
   tpTimer: null,
 };
@@ -92,6 +97,7 @@ function switchMainView(view) {
     panel.classList.toggle('hidden', panel.id !== `view-${view}`);
   });
   if (view === 'wiki') {
+    loadThemeTags();
     loadWikiTree();
     loadTodos();
     if (state.activeWikiPath) loadWikiDoc(state.activeWikiPath);
@@ -107,25 +113,135 @@ async function refreshOverview() {
   state.overview = data;
 
   const badge = document.getElementById('llm-mode-badge');
+  const offlineHint = document.getElementById('oral-offline-hint');
   if (data.llm.live) {
     badge.className = 'badge badge-success';
     badge.textContent = `大模型在线 · ${data.llm.worker_model}`;
+    if (offlineHint) offlineHint.classList.add('hidden');
   } else {
     badge.className = 'badge badge-warning';
-    badge.textContent = '本地离线启发模式（可在设置配 Key）';
+    badge.textContent = '离线模式（可在「模型设置」填 Key）';
+    if (offlineHint) offlineHint.classList.remove('hidden');
   }
 
-  document.getElementById('stat-voice-tier').textContent = data.voice.confidence;
-  document.getElementById('stat-voice-samples').textContent = `${data.voice.sample_count} 篇样本 · 目标句长 ${data.voice.avg_clause_target} 字`;
+  const tierMap = { emerging: '初学阶段', established: '已熟悉你的风格', validated: '深度契合' };
+  document.getElementById('stat-voice-tier').textContent = tierMap[data.voice.confidence] || data.voice.confidence;
+  document.getElementById('stat-voice-samples').textContent = `已学 ${data.voice.sample_count} 篇样本 · 建议句长 ${data.voice.avg_clause_target} 字`;
   document.getElementById('stat-scripts').textContent = String(data.stats.scripts);
-  document.getElementById('stat-unread').textContent = String(data.stats.unread_articles);
+  document.getElementById('stat-unread').textContent = String(data.stats.articles);
+  const artTotalEl = document.getElementById('stat-articles-total');
+  if (artTotalEl) artTotalEl.textContent = `其中未读 ${data.stats.unread_articles} 篇 · 支持按标签筛选`;
   document.getElementById('stat-ideas-principles').textContent = `${data.stats.ideas} / ${data.stats.principles}`;
   document.getElementById('stat-passthrough').textContent = `${data.runtime.direct_passthrough_count} 次`;
-  document.getElementById('stat-router-evals').textContent = `Router 评估 ${data.runtime.router_eval_count} 次`;
+  document.getElementById('stat-router-evals').textContent = `任务派发 ${data.runtime.router_eval_count} 次`;
   document.getElementById('oral-cpm-input').value = data.llm.speaking_cpm;
 
   syncVoiceEditor();
   renderRuntimePanel(data.runtime);
+}
+
+async function loadThemeTags() {
+  try {
+    const data = await api('/api/wiki/tags');
+    state.themeTags = data.tags || [];
+    renderOralTagPicker();
+    renderWikiTagFilterChips();
+  } catch (err) {
+    // non-fatal
+  }
+}
+
+function renderOralTagPicker() {
+  const box = document.getElementById('oral-tag-picker');
+  if (!box) return;
+  if (!state.themeTags.length) {
+    box.innerHTML = '<span class="muted-xs">暂无主题标签（在素材库入库文稿后自动显示）</span>';
+    return;
+  }
+  box.innerHTML = state.themeTags
+    .map((item) => {
+      const active = state.selectedOralTags.has(item.tag) ? 'active' : '';
+      return `<button type="button" class="chip oral-tag-chip ${active}" data-oral-tag="${escapeHtml(item.tag)}">${escapeHtml(item.tag)}<span class="chip-count">${item.count}</span></button>`;
+    })
+    .join('');
+
+  box.querySelectorAll('[data-oral-tag]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const tag = btn.dataset.oralTag;
+      if (state.selectedOralTags.has(tag)) {
+        state.selectedOralTags.delete(tag);
+      } else {
+        state.selectedOralTags.add(tag);
+      }
+      renderOralTagPicker();
+      renderOralTagMatches();
+    });
+  });
+  renderOralTagMatches();
+}
+
+function renderOralTagMatches() {
+  const preview = document.getElementById('oral-tag-matches');
+  if (!preview) return;
+  const chosen = Array.from(state.selectedOralTags);
+  if (!chosen.length) {
+    preview.classList.add('hidden');
+    preview.innerHTML = '';
+    return;
+  }
+  // Collect docs matching all chosen tags first, or any chosen tag as fallback
+  const docByPath = new Map();
+  const hitCount = new Map();
+  state.themeTags.forEach((t) => {
+    if (!state.selectedOralTags.has(t.tag)) return;
+    (t.docs || []).forEach((d) => {
+      docByPath.set(d.rel_path, d);
+      hitCount.set(d.rel_path, (hitCount.get(d.rel_path) || 0) + 1);
+    });
+  });
+  const sortedDocs = Array.from(docByPath.values()).sort(
+    (a, b) => (hitCount.get(b.rel_path) || 0) - (hitCount.get(a.rel_path) || 0)
+  );
+  const topDocs = sortedDocs.slice(0, 5);
+  const linksHtml = topDocs
+    .map(
+      (d) =>
+        `<button type="button" class="wikilink-chip" data-preview-doc="${escapeHtml(d.rel_path)}">${escapeHtml(d.title.slice(0, 26))}</button>`
+    )
+    .join('');
+
+  preview.classList.remove('hidden');
+  preview.innerHTML =
+    `<span>已选 <strong>${escapeHtml(chosen.join(' + '))}</strong>，命中 <strong>${sortedDocs.length}</strong> 篇本地文稿，将优先参考：</span>` +
+    linksHtml;
+
+  preview.querySelectorAll('[data-preview-doc]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      state.activeWikiPath = btn.dataset.previewDoc;
+      switchMainView('wiki');
+    });
+  });
+}
+
+function renderWikiTagFilterChips() {
+  const box = document.getElementById('wiki-tag-filter-chips');
+  if (!box) return;
+  const allBtn = `<button type="button" class="chip ${state.activeWikiTag === '' ? 'active' : ''}" data-wiki-tag="">全部文稿</button>`;
+  const tagBtns = state.themeTags
+    .map(
+      (item) =>
+        `<button type="button" class="chip ${state.activeWikiTag === item.tag ? 'active' : ''}" data-wiki-tag="${escapeHtml(item.tag)}">${escapeHtml(item.tag)}<span class="chip-count">${item.count}</span></button>`
+    )
+    .join('');
+  box.innerHTML = allBtn + tagBtns;
+
+  box.querySelectorAll('[data-wiki-tag]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      state.activeWikiTag = btn.dataset.wikiTag;
+      renderWikiTagFilterChips();
+      loadWikiTree();
+    });
+  });
 }
 
 function syncVoiceEditor() {
@@ -213,29 +329,48 @@ function initOralStudio() {
     }
   });
 
+  // Clear selected oral theme tags
+  const clearTagsBtn = document.getElementById('clear-oral-tags-btn');
+  if (clearTagsBtn) {
+    clearTagsBtn.addEventListener('click', () => {
+      state.selectedOralTags.clear();
+      renderOralTagPicker();
+    });
+  }
+
   // Preset topic chips
   document.querySelectorAll('.topic-preset').forEach((chip) => {
     chip.addEventListener('click', () => {
       document.getElementById('oral-topic-input').value = chip.dataset.topic;
+      if (chip.dataset.tags) {
+        state.selectedOralTags = new Set(
+          chip.dataset.tags
+            .split(',')
+            .map((t) => t.trim())
+            .filter(Boolean)
+        );
+        renderOralTagPicker();
+      }
     });
   });
 
   // Draft oral script
   const triggerDraft = async () => {
     const topic = document.getElementById('oral-topic-input').value.trim();
-    if (!topic) {
-      toast('请先输入你想聊的口播主题');
+    const tags = Array.from(state.selectedOralTags);
+    if (!topic && !tags.length) {
+      toast('请先写一件想聊的小事，或至少勾选一个主题标签');
       return;
     }
-    const duration_minutes = parseFloat(document.getElementById('oral-minutes-input').value) || 2.5;
+    const duration_minutes = parseFloat(document.getElementById('oral-minutes-input').value) || 5.0;
     const chars_per_minute = parseInt(document.getElementById('oral-cpm-input').value, 10) || 220;
     const btn = document.getElementById('oral-draft-btn');
     btn.disabled = true;
-    btn.textContent = '正在检索个人观点并撰稿...';
+    btn.textContent = '正在参考所选素材并写稿...';
     try {
       const bundle = await api('/api/oral/draft', {
         method: 'POST',
-        body: { topic, duration_minutes, chars_per_minute },
+        body: { topic, duration_minutes, chars_per_minute, tags },
       });
       renderActiveScript({
         rel_path: bundle.rel_path,
@@ -684,9 +819,18 @@ function initWikiView() {
   });
 
   document.getElementById('refresh-wiki-btn').addEventListener('click', () => {
+    loadThemeTags();
     loadWikiTree();
     loadTodos();
   });
+
+  const searchInp = document.getElementById('wiki-search-input');
+  if (searchInp) {
+    searchInp.addEventListener('input', () => {
+      state.wikiSearchQuery = searchInp.value.trim().toLowerCase();
+      renderWikiTreeFromCache();
+    });
+  }
 
   document.getElementById('article-file-input').addEventListener('change', async (e) => {
     const file = e.target.files[0];
@@ -757,37 +901,82 @@ function initWikiView() {
 }
 
 async function loadWikiTree() {
-  const data = await api('/api/wiki/tree');
+  const qs = state.activeWikiTag ? `?tag=${encodeURIComponent(state.activeWikiTag)}` : '';
+  const data = await api(`/api/wiki/tree${qs}`);
+  state.wikiTreeCache = data.groups || {};
+  renderWikiTreeFromCache();
+}
+
+function renderWikiTreeFromCache() {
+  const groups = state.wikiTreeCache || {};
   const container = document.getElementById('wiki-tree-container');
-  const order = ['root', 'craft', 'writing', 'ideas', 'reflections', 'sources', 'memory', 'skills', 'logs'];
-  const keys = Object.keys(data.groups).sort(
+  const domainNames = {
+    sources: '播客与参考素材',
+    writing: '已写好的口播稿',
+    ideas: '我的灵感（人工保护）',
+    craft: '我的说话风格档案',
+    reflections: '个人清醒原则',
+    root: '个人画像与全局规则',
+    memory: '双链总索引',
+    skills: '助手技能说明书',
+    logs: '检查记录',
+  };
+  const order = ['sources', 'writing', 'ideas', 'craft', 'reflections', 'root', 'memory', 'skills', 'logs'];
+  const keys = Object.keys(groups).sort(
     (a, b) => (order.indexOf(a) === -1 ? 99 : order.indexOf(a)) - (order.indexOf(b) === -1 ? 99 : order.indexOf(b))
   );
 
-  container.innerHTML = keys
+  const q = state.wikiSearchQuery || '';
+  let shownCount = 0;
+
+  const html = keys
     .map((dom) => {
-      const items = data.groups[dom]
+      const filtered = (groups[dom] || []).filter((doc) => {
+        if (!q) return true;
+        const hay = `${doc.title || ''} ${doc.name || ''} ${doc.source || ''} ${(doc.themes || []).join(' ')}`.toLowerCase();
+        return hay.includes(q);
+      });
+      if (!filtered.length) return '';
+      shownCount += filtered.length;
+      const items = filtered
         .map((doc) => {
-          const badge = doc.badge
+          const themeStr = (doc.themes || []).slice(0, 2).join(' · ');
+          const badge = doc.status === 'unread'
+            ? '<span class="badge badge-info">未读</span>'
+            : doc.badge && dom !== 'sources'
             ? `<span class="badge badge-warning">${escapeHtml(doc.badge)}</span>`
-            : doc.status === 'unread'
-            ? '<span class="badge badge-info">unread</span>'
             : '';
           return `
             <div class="tree-item ${doc.rel_path === state.activeWikiPath ? 'active' : ''}" data-doc-path="${escapeHtml(doc.rel_path)}">
-              <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escapeHtml(doc.name)}</span>
+              <div style="min-width:0;flex:1;">
+                <span style="display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escapeHtml(doc.title || doc.name)}</span>
+                ${themeStr ? `<span class="tree-item-sub">${escapeHtml(themeStr)}</span>` : ''}
+              </div>
               ${badge}
             </div>`;
         })
         .join('');
-      return `<div class="tree-group-title">${escapeHtml(dom)}</div>${items}`;
+      const domLabel = domainNames[dom] || dom;
+      return `<div class="tree-group-title">${escapeHtml(domLabel)} (${filtered.length})</div>${items}`;
     })
+    .filter(Boolean)
     .join('');
+
+  container.innerHTML = html || '<p class="muted-xs pad-sm">没有找到匹配该标签或关键词的文稿。</p>';
+
+  const summaryEl = document.getElementById('wiki-filter-summary');
+  if (summaryEl) {
+    if (state.activeWikiTag || q) {
+      summaryEl.textContent = `当前筛选：${state.activeWikiTag || '全部'}${q ? ` · 搜索“${q}”` : ''}，共找到 ${shownCount} 篇文稿`;
+    } else {
+      summaryEl.textContent = `共 ${shownCount} 篇本地文稿 · 点击任意标签可只看该主题`;
+    }
+  }
 
   container.querySelectorAll('[data-doc-path]').forEach((el) => {
     el.addEventListener('click', () => {
       state.activeWikiPath = el.dataset.docPath;
-      loadWikiTree();
+      renderWikiTreeFromCache();
       loadWikiDoc(state.activeWikiPath);
     });
   });
@@ -803,9 +992,24 @@ async function loadWikiDoc(relPath) {
     const actions = document.getElementById('wiki-doc-actions');
     actions.innerHTML = '';
     if (doc.protection === 'human_only') {
-      actions.innerHTML += '<span class="badge badge-warning">人工原创保护区（禁止 AI 自动改写）</span>';
+      actions.innerHTML += '<span class="badge badge-warning">人工原创保护（AI 不会乱改）</span>';
     } else if (doc.protection === 'immutable') {
-      actions.innerHTML += '<span class="badge badge-neutral">原始素材只读层</span>';
+      actions.innerHTML += '<span class="badge badge-neutral">原始素材只读</span>';
+    }
+    const docThemes = Array.isArray(doc.meta && doc.meta.themes) ? doc.meta.themes : [];
+    if (docThemes.length) {
+      const draftLikeBtn = document.createElement('button');
+      draftLikeBtn.className = 'btn btn-primary btn-sm';
+      draftLikeBtn.textContent = '按这篇主题去写类似口播';
+      draftLikeBtn.addEventListener('click', () => {
+        state.selectedOralTags = new Set(docThemes);
+        document.getElementById('oral-topic-input').value = `受《${doc.title}》启发，结合我的真实经历聊聊这个话题`;
+        switchMainView('oral');
+        renderOralTagPicker();
+        document.getElementById('oral-topic-input').focus();
+        toast(`已带入主题标签：${docThemes.join('、')}`);
+      });
+      actions.appendChild(draftLikeBtn);
     }
     if (doc.meta && (doc.meta.status === 'unread' || doc.meta.status === 'read')) {
       const nextStatus = doc.meta.status === 'unread' ? 'read' : 'unread';
@@ -962,5 +1166,6 @@ window.addEventListener('DOMContentLoaded', async () => {
   initSettingsView();
 
   await refreshOverview();
+  await loadThemeTags();
   await loadOralScriptsList();
 });

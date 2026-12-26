@@ -8,8 +8,9 @@ time_range: 01:13:51 - 01:18:28
 chapter_index: 14/16
 speakers: [付宇, 万雨尘]
 status: unread
-tags: [小宇宙, 轻刀快马, 逐字稿, 模块四]
+tags: [生活感悟, AI与时代, 小宇宙, 轻刀快马, 逐字稿, 模块四]
 ingested_at: 2026-12-25
+themes: [生活感悟, AI与时代]
 ---
 
 # 14. 时间、精力和Token都不够用：谁用得起更好的AI（01:13:51 - 01:18:28）
