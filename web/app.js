@@ -585,6 +585,8 @@ function initTeleprompter() {
   const fontRange = document.getElementById('tp-fontsize-range');
   const widthRange = document.getElementById('tp-width-range');
   const widthValue = document.getElementById('tp-width-value');
+  const posRange = document.getElementById('tp-pos-range');
+  const posValue = document.getElementById('tp-pos-value');
 
   const stopScroll = () => {
     state.tpScrolling = false;
@@ -629,13 +631,34 @@ function initTeleprompter() {
     content.style.fontSize = `${fontRange.value}px`;
   });
 
-  const applyWidth = () => {
+  const applyLayout = () => {
     const pct = Number(widthRange.value);
+    const pos = posRange ? Number(posRange.value) : 50;
+    const leftMargin = ((100 - pct) * pos) / 100;
+    content.style.width = `${pct}%`;
     content.style.maxWidth = `${pct}%`;
+    content.style.marginLeft = `${leftMargin.toFixed(1)}%`;
+    content.style.marginRight = '0';
     widthValue.textContent = `${pct}%`;
+    if (posValue) {
+      if (pos === 0) posValue.textContent = '最左';
+      else if (pos < 45) posValue.textContent = `偏左 ${pos}%`;
+      else if (pos <= 55) posValue.textContent = '居中';
+      else if (pos < 100) posValue.textContent = `偏右 ${pos}%`;
+      else posValue.textContent = '最右';
+    }
+    localStorage.setItem('pagent-tp-width', String(pct));
+    localStorage.setItem('pagent-tp-pos', String(pos));
   };
-  widthRange.addEventListener('input', applyWidth);
-  applyWidth();
+
+  const savedWidth = localStorage.getItem('pagent-tp-width');
+  const savedPos = localStorage.getItem('pagent-tp-pos');
+  if (savedWidth) widthRange.value = savedWidth;
+  if (savedPos && posRange) posRange.value = savedPos;
+
+  widthRange.addEventListener('input', applyLayout);
+  if (posRange) posRange.addEventListener('input', applyLayout);
+  applyLayout();
 
   const closeModal = () => {
     stopScroll();

@@ -719,7 +719,7 @@ code,
 .teleprompter-stage {
   flex: 1;
   overflow-y: auto;
-  padding: 10vh 16vw 45vh;
+  padding: 10vh 4vw 45vh;
 }
 
 .teleprompter-text {
