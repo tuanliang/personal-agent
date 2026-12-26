@@ -26,10 +26,6 @@
 - [[20261225-yiyuyunqi-06-huozaidangxia]] — 活在当下（110赞）(`sources/articles/20261225-yiyuyunqi-06-huozaidangxia.md`)
 
 ## 视频索引与播客精读素材
-- [[20261225-michael-damaige-index]] — Michael大麦哥高赞个人成长视频索引清单 (`sources/articles/20261225-michael-damaige-index.md`)
-- [[20261225-michael-love-six-things]] — Michael大麦哥：关于爱情，我终于想明白了几件事（1618万赞完整文稿整理）(`sources/articles/20261225-michael-love-six-things.md`)
-- [[20261225-michael-stoic-unfairness]] — Michael大麦哥：斯多葛｜5个如何应对“不公平”的方法（逐字稿）(`sources/articles/20261225-michael-stoic-unfairness.md`)
-- [[20261225-michael-letter-from-alex]] — Michael大麦哥：一封来自Alex的信（逐字稿）(`sources/articles/20261225-michael-letter-from-alex.md`)
 - [[20261225-xiaoyuzhou-155-shownotes]] — 轻刀快马155：被AI榨干脑力，我想找回「我是活的」的感觉（总览与16章节目录）(`sources/articles/20261225-xiaoyuzhou-155-shownotes.md`)
 
 ## 播客完整逐字稿（飞书妙记转写 · 93 分钟 / 16 章切分）
