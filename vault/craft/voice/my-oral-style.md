@@ -1,12 +1,12 @@
 ---
 type: voice-profile
 owner: 十一逢
-confidence: established
-sample_count: 5
-target_duration_minutes: 5.0
-target_char_range: 1000-1200
+confidence: validated
+sample_count: 6
+target_duration_minutes: 4.5
+target_char_range: 900-1150
 avg_clause_target: 16.0
-updated: 2026-12-25
+updated: 2026-12-26
 ---
 
 # 个人口播表达画像（十一逢 · my-oral-style）
@@ -59,4 +59,4 @@ updated: 2026-12-25
 
 ## 5. 经实战定稿验证的进化规则（Validated）
 
-- 暂无自动晋升条目（后续十一逢人工修改定稿后，运行 `pagent oral-evolve` 比对初稿与定稿自动累积）。
+- [validated · 十一逢亲自定稿确认 2026-12-26] 以 `writing/scripts/20261226-刚进大厂才发现有些同事对校招生真的很不友好.md` 为标准样板：自然亮明身份（26 岁今年应届校招进大厂写代码）+ 先立分寸（部分人不是全部）+ 全程大白话自然过渡（零「第一件/第二件」列举、零文艺小清新比喻、零虚构桥段、零播客报菜名、零说教）+ 朴素收尾欢迎评论区聊聊。
