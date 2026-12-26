@@ -11,9 +11,17 @@ set -uo pipefail
 
 MANIFEST="${1:-}"
 PODCAST_DIR=".runtime-state/podcasts"
-WORK_DIR=".runtime-state/minutes"
 OUT_ROOT="vault/sources/articles"
 LOG=".runtime-state/batch-transcribe.log"
+
+# lark-cli 的 --output-dir 只允许三类根目录：当前工作目录、/tmp、~/files。
+# 云端 cwd 在 /root 下会被内置 denylist 拦截（/root 整体受保护），
+# 而 macOS 的 $TMPDIR 指向 /var/folders/... 也不在允许范围内。
+# 因此：cwd 位于 /root 下 -> 用 /tmp；否则用 cwd 内的相对目录。
+case "$PWD" in
+  /root|/root/*) WORK_DIR="/tmp/tmates-minutes" ;;
+  *)             WORK_DIR="./.runtime-state/minutes" ;;
+esac
 
 if [ -z "$MANIFEST" ] || [ ! -f "$MANIFEST" ]; then
   echo "用法: $0 <episodes.tsv>" >&2
@@ -54,34 +62,58 @@ while IFS=$'\t' read -r fname slug title url; do
 
   log "===== 开始 $slug ：$title ====="
 
-  log "  上传 $fname"
-  UPLOAD_JSON="$(lark-cli drive +upload --as user --file "$SRC" --name "$slug.m4a" --format json 2>>"$LOG")"
-  FILE_TOKEN="$(printf '%s' "$UPLOAD_JSON" | python3 -c 'import json,sys; print(json.load(sys.stdin).get("data",{}).get("file_token",""))' 2>/dev/null)"
-  if [ -z "$FILE_TOKEN" ]; then
-    log "  ERROR 上传失败"
-    FAILED=$((FAILED + 1))
-    continue
-  fi
+  # 复用已有妙记：往期跑失败时妙记往往已经创建成功并完成转写，
+  # 记录在 .runtime-state/minute-map.tsv（slug -> minute_token），避免重复上传和重复计费。
+  MINUTE_MAP=".runtime-state/minute-map.tsv"
+  touch "$MINUTE_MAP"
+  MINUTE_TOKEN="$(awk -F'\t' -v s="$slug" '$1==s {print $2; exit}' "$MINUTE_MAP")"
 
-  log "  生成妙记"
-  MINUTE_JSON="$(lark-cli minutes +upload --as user --file-token "$FILE_TOKEN" --format json 2>>"$LOG")"
-  MINUTE_TOKEN="$(printf '%s' "$MINUTE_JSON" | python3 -c 'import json,sys; print(json.load(sys.stdin).get("data",{}).get("minute_token",""))' 2>/dev/null)"
-  if [ -z "$MINUTE_TOKEN" ]; then
-    log "  ERROR 妙记生成失败"
-    FAILED=$((FAILED + 1))
-    continue
+  if [ -n "$MINUTE_TOKEN" ]; then
+    log "  复用已有妙记 minute_token=${MINUTE_TOKEN}"
+  else
+    log "  上传 $fname"
+    UPLOAD_JSON="$(lark-cli drive +upload --as user --file "$SRC" --name "$slug.m4a" --format json 2>>"$LOG")"
+    FILE_TOKEN="$(printf '%s' "$UPLOAD_JSON" | python3 -c 'import json,sys; print(json.load(sys.stdin).get("data",{}).get("file_token",""))' 2>/dev/null)"
+    if [ -z "$FILE_TOKEN" ]; then
+      log "  ERROR 上传失败"
+      FAILED=$((FAILED + 1))
+      continue
+    fi
+
+    log "  生成妙记"
+    MINUTE_JSON="$(lark-cli minutes +upload --as user --file-token "$FILE_TOKEN" --format json 2>>"$LOG")"
+    MINUTE_TOKEN="$(printf '%s' "$MINUTE_JSON" | python3 -c 'import json,sys; print(json.load(sys.stdin).get("data",{}).get("minute_token",""))' 2>/dev/null)"
+    if [ -z "$MINUTE_TOKEN" ]; then
+      log "  ERROR 妙记生成失败"
+      FAILED=$((FAILED + 1))
+      continue
+    fi
+    # 妙记一创建就立刻落盘记录，即使后续拉取逐字稿失败也能复用
+    printf '%s\t%s\n' "$slug" "$MINUTE_TOKEN" >> "$MINUTE_MAP"
   fi
 
   log "  等待转写 minute_token=${MINUTE_TOKEN} (可能需要数分钟)"
-  lark-cli minutes +detail --as user --minute-tokens "$MINUTE_TOKEN" \
-    --wait-ready --transcript --overwrite --output-dir "$WORK_DIR" --format json >>"$LOG" 2>&1
+  rm -rf "$WORK_DIR"/artifact-*"$MINUTE_TOKEN"* 2>/dev/null
 
-  TRANSCRIPT="$(find "$WORK_DIR" -name transcript.txt -newermt '-30 minutes' -path "*$MINUTE_TOKEN*" 2>/dev/null | head -1)"
+  # 长音频的妙记元数据生成较慢，--wait-ready 有时会提前返回
+  # "minute metadata is still being generated"。这里自行重试，最多等 20 分钟。
+  TRANSCRIPT=""
+  for attempt in $(seq 1 40); do
+    lark-cli minutes +detail --as user --minute-tokens "$MINUTE_TOKEN" \
+      --wait-ready --transcript --overwrite --output-dir "$WORK_DIR" --format json >>"$LOG" 2>&1 || true
+
+    # 只认本次 minute_token 对应的产物目录，避免误取上一期的逐字稿
+    TRANSCRIPT="$(ls -t "$WORK_DIR"/artifact-*"$MINUTE_TOKEN"/transcript.txt 2>/dev/null | head -1)"
+    if [ -n "$TRANSCRIPT" ] && [ -s "$TRANSCRIPT" ]; then
+      break
+    fi
+    TRANSCRIPT=""
+    log "  妙记仍在生成，${attempt}/40 次重试（等待 30s）"
+    sleep 30
+  done
+
   if [ -z "$TRANSCRIPT" ] || [ ! -f "$TRANSCRIPT" ]; then
-    TRANSCRIPT="$(ls -t "$WORK_DIR"/*/transcript.txt 2>/dev/null | head -1)"
-  fi
-  if [ -z "$TRANSCRIPT" ] || [ ! -f "$TRANSCRIPT" ]; then
-    log "  ERROR 未拿到逐字稿"
+    log "  ERROR 未拿到逐字稿（minute_token=${MINUTE_TOKEN}）"
     FAILED=$((FAILED + 1))
     continue
   fi
