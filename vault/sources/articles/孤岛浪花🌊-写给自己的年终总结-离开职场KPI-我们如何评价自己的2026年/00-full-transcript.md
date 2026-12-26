@@ -5,7 +5,8 @@ source: 孤岛浪花🌊
 episode_url: https://www.xiaoyuzhoufm.com/episode/6b2baadfee39310e2e0b2e21
 minute_token: obmy1wqj18eb2k27971l63mt
 status: unread
-tags: [小宇宙, 大麦哥, 完整逐字稿, 孤岛浪花🌊-写给自己的年终总结-离开职场KPI-我们如何评价自己的2026年]
+tags: [工作与职场, 个人成长, 情绪与反内耗, 小宇宙, 大麦哥, 完整逐字稿, 孤岛浪花🌊-写给自己的年终总结-离开职场KPI-我们如何评价自己的2026年]
+themes: [工作与职场, 个人成长, 情绪与反内耗]
 ---
 
 # 写给自己的年终总结： 离开职场KPI，我们如何评价自己的2026年 — 孤岛浪花🌊

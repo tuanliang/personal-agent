@@ -7,8 +7,9 @@ status: unread
 rating: 5
 likes: 110
 published_at: 2026-12-08
-tags: [一隅云起, 活在当下, 意义感, 存在主义, 成长感悟]
+tags: [生活感悟, 个人成长, 一隅云起, 活在当下, 意义感, 存在主义, 成长感悟]
 ingested_at: 2026-12-25
+themes: [生活感悟, 个人成长]
 ---
 
 # 一隅云起：活在当下

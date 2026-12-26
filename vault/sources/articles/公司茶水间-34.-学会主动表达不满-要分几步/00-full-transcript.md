@@ -5,7 +5,8 @@ source: 公司茶水间
 episode_url: https://www.xiaoyuzhoufm.com/episode/66b00b4478f68edb62affb86
 minute_token: obmy1rl4kj226a7qb986d8v3
 status: unread
-tags: [小宇宙, 大麦哥, 完整逐字稿, 公司茶水间-34.-学会主动表达不满-要分几步]
+tags: [工作与职场, 亲密关系与社交, 生活感悟, 小宇宙, 大麦哥, 完整逐字稿, 公司茶水间-34.-学会主动表达不满-要分几步]
+themes: [工作与职场, 亲密关系与社交, 生活感悟]
 ---
 
 # 34. 学会主动表达不满，要分几步？ — 公司茶水间

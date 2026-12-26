@@ -6,8 +6,9 @@ url: https://www.xiaoyuzhoufm.com/episode/6b2e271fb49fa4e70d41ccdf
 duration: 93分钟
 status: unread
 rating: 5
-tags: [小宇宙, 轻刀快马, AI倦怠, 活人感, 播客笔记]
+tags: [AI与时代, 生活感悟, 小宇宙, 轻刀快马, AI倦怠, 活人感, 播客笔记]
 ingested_at: 2026-12-25
+themes: [AI与时代, 生活感悟]
 ---
 
 # 155 被AI榨干脑力 又被AI喂到想吐：我想找回「我是活的」的感觉

@@ -5,7 +5,8 @@ source: 大麦哥的嘴替「麦克疯」
 episode_url: https://www.xiaoyuzhoufm.com/episode/6b044f70f5a3c747f63ad381
 minute_token: obmy1q8s9c7vvd8xjs1ksus8
 status: unread
-tags: [小宇宙, 大麦哥, 完整逐字稿, damaige-ep35-what-is-living]
+tags: [生活感悟, 个人成长, AI与时代, 小宇宙, 大麦哥, 完整逐字稿, damaige-ep35-what-is-living]
+themes: [生活感悟, 个人成长, AI与时代]
 ---
 
 # EP35 究竟怎样，才算真正活过 完整逐字稿

@@ -7,8 +7,9 @@ status: unread
 rating: 5
 likes: 445
 published_at: 2026-12-09
-tags: [一隅云起, 审美, 秩序感, AI时代, 独立思考]
+tags: [生活感悟, 个人成长, AI与时代, 一隅云起, 审美, 秩序感, AI时代, 独立思考]
 ingested_at: 2026-12-25
+themes: [生活感悟, 个人成长, AI与时代]
 ---
 
 # 一隅云起：审美到底是什么

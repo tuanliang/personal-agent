@@ -5,7 +5,8 @@ source: 大麦哥的嘴替「麦克疯」
 episode_url: https://www.xiaoyuzhoufm.com/episode/6aafef61ac389df82734dc43
 minute_token: obmy1q431zoz3h6qjqrf8h2m
 status: unread
-tags: [小宇宙, 大麦哥, 完整逐字稿, damaige-ep30-let-yourself-go]
+tags: [个人成长, 情绪与反内耗, 生活感悟, 小宇宙, 大麦哥, 完整逐字稿, damaige-ep30-let-yourself-go]
+themes: [个人成长, 情绪与反内耗, 生活感悟]
 ---
 
 # EP30 放过自己，不代表放弃自己 完整逐字稿

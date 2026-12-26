@@ -5,7 +5,8 @@ source: 公司茶水间
 episode_url: https://www.xiaoyuzhoufm.com/episode/6a3396e34233e62bc54be50b
 minute_token: obmy1uus97u3mh25746d9jz7
 status: unread
-tags: [小宇宙, 大麦哥, 完整逐字稿, 公司茶水间-53.-算法负责筛选简历-找工作开启地狱级难度]
+tags: [工作与职场, AI与时代, 个人成长, 小宇宙, 大麦哥, 完整逐字稿, 公司茶水间-53.-算法负责筛选简历-找工作开启地狱级难度]
+themes: [工作与职场, AI与时代, 个人成长]
 ---
 
 # 53. 算法负责筛选简历，找工作开启地狱级难度？ — 公司茶水间

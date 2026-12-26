@@ -5,7 +5,8 @@ source: 大麦哥的嘴替「麦克疯」
 episode_url: https://www.xiaoyuzhoufm.com/episode/6835b94838dcc57c643f13a96
 minute_token: obmy1qf4xsgz6f9q22465mr2
 status: unread
-tags: [小宇宙, 大麦哥, 完整逐字稿, damaige-ep02-second-life]
+tags: [生活感悟, AI与时代, 亲密关系与社交, 小宇宙, 大麦哥, 完整逐字稿, damaige-ep02-second-life]
+themes: [生活感悟, AI与时代, 亲密关系与社交]
 ---
 
 # EP02 人生第二次开始，是你意识到时间有限的时候 完整逐字稿

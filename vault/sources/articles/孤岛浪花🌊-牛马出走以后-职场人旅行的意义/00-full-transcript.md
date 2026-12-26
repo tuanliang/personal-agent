@@ -5,7 +5,8 @@ source: 孤岛浪花🌊
 episode_url: https://www.xiaoyuzhoufm.com/episode/6acdf371e742e36efcc2519f
 minute_token: obmy1va975869k3a9ke616p9
 status: unread
-tags: [小宇宙, 大麦哥, 完整逐字稿, 孤岛浪花🌊-牛马出走以后-职场人旅行的意义]
+tags: [工作与职场, 生活感悟, 亲密关系与社交, 小宇宙, 大麦哥, 完整逐字稿, 孤岛浪花🌊-牛马出走以后-职场人旅行的意义]
+themes: [工作与职场, 生活感悟, 亲密关系与社交]
 ---
 
 # 牛马出走以后：职场人旅行的意义 — 孤岛浪花🌊

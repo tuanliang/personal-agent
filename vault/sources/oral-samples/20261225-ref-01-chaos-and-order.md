@@ -2,8 +2,9 @@
 type: oral-sample
 title: 混乱的人是做不成事的
 source_role: reference
-tags: [秩序感, 决策疲劳, 内耗, 微行动]
+tags: [情绪与反内耗, 生活感悟, 个人成长, 秩序感, 决策疲劳, 内耗, 微行动]
 ingested_at: 2026-12-25
+themes: [情绪与反内耗, 生活感悟, 个人成长]
 ---
 
 # 混乱的人是做不成事的

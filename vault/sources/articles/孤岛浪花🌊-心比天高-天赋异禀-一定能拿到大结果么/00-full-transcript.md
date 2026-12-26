@@ -5,7 +5,8 @@ source: 孤岛浪花🌊
 episode_url: https://www.xiaoyuzhoufm.com/episode/6b06f4aed234c4df1006dc7b
 minute_token: obmy1w45e3ozji47jr53vb7t
 status: unread
-tags: [小宇宙, 大麦哥, 完整逐字稿, 孤岛浪花🌊-心比天高-天赋异禀-一定能拿到大结果么]
+tags: [工作与职场, 个人成长, AI与时代, 小宇宙, 大麦哥, 完整逐字稿, 孤岛浪花🌊-心比天高-天赋异禀-一定能拿到大结果么]
+themes: [工作与职场, 个人成长, AI与时代]
 ---
 
 # 心比天高，天赋异禀，一定能拿到大结果么？ — 孤岛浪花🌊

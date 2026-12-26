@@ -5,7 +5,8 @@ source: 公司茶水间
 episode_url: https://www.xiaoyuzhoufm.com/episode/6a17b8477460cabdeb570ef9
 minute_token: obmy1tw5w2wqele12xq34595
 status: unread
-tags: [小宇宙, 大麦哥, 完整逐字稿, 公司茶水间-50.-AI偷走了我的耐心-我们还能好好跟人沟通吗]
+tags: [工作与职场, 个人成长, AI与时代, 小宇宙, 大麦哥, 完整逐字稿, 公司茶水间-50.-AI偷走了我的耐心-我们还能好好跟人沟通吗]
+themes: [工作与职场, 个人成长, AI与时代]
 ---
 
 # 50. AI偷走了我的耐心，我们还能好好跟人沟通吗？ — 公司茶水间

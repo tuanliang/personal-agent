@@ -5,7 +5,8 @@ source: 公司茶水间
 episode_url: https://www.xiaoyuzhoufm.com/episode/68ec391862054c5b8bba121e
 minute_token: obmy1s72494sf6twt89w3w68
 status: unread
-tags: [小宇宙, 大麦哥, 完整逐字稿, 公司茶水间-除了刷简历-躲社交和深夜焦虑-我们还能拥有怎样的大学四年]
+tags: [工作与职场, 个人成长, 生活感悟, 小宇宙, 大麦哥, 完整逐字稿, 公司茶水间-除了刷简历-躲社交和深夜焦虑-我们还能拥有怎样的大学四年]
+themes: [工作与职场, 个人成长, 生活感悟]
 ---
 
 # 除了刷简历、躲社交和深夜焦虑，我们还能拥有怎样的大学四年？ — 公司茶水间

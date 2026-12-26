@@ -5,7 +5,8 @@ source: 大麦哥的嘴替「麦克疯」
 episode_url: https://www.xiaoyuzhoufm.com/episode/6af2d9205b7c4709bfe3f837
 minute_token: obmy1q3vl24xol3nnx8gnk35
 status: unread
-tags: [小宇宙, 大麦哥, 完整逐字稿, damaige-ep33-why-others-happy]
+tags: [亲密关系与社交, 生活感悟, 情绪与反内耗, 小宇宙, 大麦哥, 完整逐字稿, damaige-ep33-why-others-happy]
+themes: [亲密关系与社交, 生活感悟, 情绪与反内耗]
 ---
 
 # EP33 为什么别人过得好，我们反而会不高兴 完整逐字稿

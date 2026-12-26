@@ -5,7 +5,8 @@ source: 大麦哥的嘴替「麦克疯」
 episode_url: https://www.xiaoyuzhoufm.com/episode/6afee260a4a79edf137bce77
 minute_token: obmy1ql2z227y9n4bqrrlf6p
 status: unread
-tags: [小宇宙, 大麦哥, 完整逐字稿, damaige-ep34-few-important-choices]
+tags: [个人成长, 生活感悟, AI与时代, 小宇宙, 大麦哥, 完整逐字稿, damaige-ep34-few-important-choices]
+themes: [个人成长, 生活感悟, AI与时代]
 ---
 
 # EP34 人生没有那么多重要的选择 完整逐字稿

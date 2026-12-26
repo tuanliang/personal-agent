@@ -5,7 +5,8 @@ source: 局内人聊聊
 episode_url: -
 minute_token: obmy1w9wg54jjhtgdf22vh1s
 status: unread
-tags: [小宇宙, 完整逐字稿, 局内人聊聊-AI时代与百岁人生的职业规划与内在系统]
+tags: [工作与职场, 个人成长, AI与时代, 小宇宙, 完整逐字稿, 局内人聊聊-AI时代与百岁人生的职业规划与内在系统]
+themes: [工作与职场, 个人成长, AI与时代]
 ---
 
 # AI时代与百岁人生的职业规划与内在系统 — 局内人聊聊

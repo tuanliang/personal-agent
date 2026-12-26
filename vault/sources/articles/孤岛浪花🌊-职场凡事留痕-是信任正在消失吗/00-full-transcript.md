@@ -5,7 +5,8 @@ source: 孤岛浪花🌊
 episode_url: https://www.xiaoyuzhoufm.com/episode/6a7d903f36641f136d87b1c3
 minute_token: obmy1vdo1lls5d47dj985o2y
 status: unread
-tags: [小宇宙, 大麦哥, 完整逐字稿, 孤岛浪花🌊-职场凡事留痕-是信任正在消失吗]
+tags: [工作与职场, 亲密关系与社交, AI与时代, 小宇宙, 大麦哥, 完整逐字稿, 孤岛浪花🌊-职场凡事留痕-是信任正在消失吗]
+themes: [工作与职场, 亲密关系与社交, AI与时代]
 ---
 
 # 职场凡事留痕，是信任正在消失吗？ — 孤岛浪花🌊

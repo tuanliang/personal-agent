@@ -2,8 +2,9 @@
 type: oral-sample
 title: 为什么什么都没做还是觉得累
 source_role: reference
-tags: [内耗, 独处, 生命力, 微行动]
+tags: [生活感悟, 情绪与反内耗, 个人成长, 内耗, 独处, 生命力, 微行动]
 ingested_at: 2026-12-25
+themes: [生活感悟, 情绪与反内耗, 个人成长]
 ---
 
 # 为什么什么都没做还是觉得累

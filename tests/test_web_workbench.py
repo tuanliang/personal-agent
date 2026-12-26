@@ -139,6 +139,28 @@ class WebWorkbenchTestSuite(unittest.TestCase):
         code_bad, _ = self._req("GET", "/api/wiki/doc?path=../../pyproject.toml")
         self.assertEqual(code_bad, 403)
 
+    def test_theme_tags_filtering_and_tag_based_drafting(self) -> None:
+        code_tags, tags_res = self._req("GET", "/api/wiki/tags")
+        self.assertEqual(code_tags, 200)
+        assert isinstance(tags_res, dict)
+        self.assertGreater(len(tags_res["tags"]), 0)
+        top_tag = tags_res["tags"][0]["tag"]
+
+        code_tree, tree_res = self._req("GET", f"/api/wiki/tree?tag={urllib.request.quote(top_tag)}")
+        self.assertEqual(code_tree, 200)
+        assert isinstance(tree_res, dict)
+        self.assertIn("sources", tree_res["groups"])
+
+        code_draft, draft_res = self._req(
+            "POST",
+            "/api/oral/draft",
+            {"topic": "", "tags": [top_tag], "duration_minutes": 5.0},
+        )
+        self.assertEqual(code_draft, 200)
+        assert isinstance(draft_res, dict)
+        self.assertEqual(draft_res["selected_tags"], [top_tag])
+        self.assertGreater(len(draft_res["referenced_wiki_paths"]), 0)
+
 
 if __name__ == "__main__":
     unittest.main()

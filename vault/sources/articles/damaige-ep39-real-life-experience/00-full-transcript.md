@@ -5,7 +5,8 @@ source: 大麦哥的嘴替「麦克疯」
 episode_url: https://www.xiaoyuzhoufm.com/episode/6b27938af59d3cbe2270d692
 minute_token: obmy1q4hk8xz74un911zt97a
 status: unread
-tags: [小宇宙, 大麦哥, 完整逐字稿, damaige-ep39-real-life-experience]
+tags: [生活感悟, 个人成长, AI与时代, 小宇宙, 大麦哥, 完整逐字稿, damaige-ep39-real-life-experience]
+themes: [生活感悟, 个人成长, AI与时代]
 ---
 
 # EP39 人为什么需要真实的生命体验 完整逐字稿

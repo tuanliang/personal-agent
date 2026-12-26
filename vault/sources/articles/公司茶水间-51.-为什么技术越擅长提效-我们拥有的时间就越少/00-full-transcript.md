@@ -5,7 +5,8 @@ source: 公司茶水间
 episode_url: https://www.xiaoyuzhoufm.com/episode/6a2289c67444b5722233e2de
 minute_token: obmy1tj5sv5q28xfiw64t85e
 status: unread
-tags: [小宇宙, 大麦哥, 完整逐字稿, 公司茶水间-51.-为什么技术越擅长提效-我们拥有的时间就越少]
+tags: [AI与时代, 个人成长, 生活感悟, 小宇宙, 大麦哥, 完整逐字稿, 公司茶水间-51.-为什么技术越擅长提效-我们拥有的时间就越少]
+themes: [AI与时代, 个人成长, 生活感悟]
 ---
 
 # 51. 为什么技术越擅长提效，我们拥有的时间就越少？ — 公司茶水间
