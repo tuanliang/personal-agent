@@ -6,6 +6,7 @@ const state = {
   activeScriptPath: '',
   originalDraftSnapshot: '',
   activeScriptData: null,
+  scriptLoadSeq: 0,
   activeVariant: 'full',
   activeWikiPath: 'USER.md',
   themeTags: [],
@@ -56,6 +57,63 @@ function formatTeleprompterHtml(text) {
   html = html.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
   html = html.replace(/\[(停顿[^\]]*|换气)\]/g, '<span class="tp-pause">[$1]</span>');
   return html;
+}
+
+function toLiveTeleprompterText(plainText) {
+  const trimmed = String(plainText || '').trim();
+  if (!trimmed) return '';
+  if (/\[(停顿[^\]]*|换气)\]/.test(trimmed)) return trimmed;
+  return trimmed
+    .split(/\n{2,}/)
+    .map((para) =>
+      para
+        .trim()
+        .replace(/([。！？])/g, '$1 [换气]\n')
+        .replace(/\n{2,}/g, '\n')
+        .trim()
+    )
+    .filter(Boolean)
+    .join('\n\n');
+}
+
+function isFullEditorDirty() {
+  const editorVal = document.getElementById('script-full-editor').value.trim();
+  const snapshot = (state.originalDraftSnapshot || '').trim();
+  return editorVal !== snapshot;
+}
+
+function resolveTeleprompterPayload() {
+  const editorVal = document.getElementById('script-full-editor').value.trim();
+  const topic = (state.activeScriptData && state.activeScriptData.topic) || '当前编辑文稿';
+
+  // If the user edited or pasted text in the editor, always prioritize their live text
+  if (editorVal && (!state.activeScriptData || isFullEditorDirty())) {
+    return {
+      raw: toLiveTeleprompterText(editorVal),
+      label: state.activeScriptData ? `提词器 · ${topic}（已同步编辑框修改）` : '提词器 · 编辑框文稿',
+    };
+  }
+
+  // If viewing the 30s hook tab (and editor wasn't modified), open the hook in teleprompter
+  if (state.activeVariant === 'hook' && state.activeScriptData && state.activeScriptData.short_hook_script) {
+    return {
+      raw: toLiveTeleprompterText(state.activeScriptData.short_hook_script),
+      label: `提词器 · ${topic}（30秒钩子）`,
+    };
+  }
+
+  const savedTp = state.activeScriptData && state.activeScriptData.teleprompter_script;
+  if (savedTp) {
+    return {
+      raw: savedTp,
+      label: `提词器 · ${topic}`,
+    };
+  }
+
+  return {
+    raw: editorVal ? toLiveTeleprompterText(editorVal) : '',
+    label: `提词器 · ${topic}`,
+  };
 }
 
 function renderWikiMarkdown(text) {
@@ -420,11 +478,24 @@ function initOralStudio() {
     });
   });
 
+  // Live-sync teleprompter preview when the user edits the full script editor
+  document.getElementById('script-full-editor').addEventListener('input', () => {
+    const val = document.getElementById('script-full-editor').value.trim();
+    const tpText =
+      !isFullEditorDirty() && state.activeScriptData && state.activeScriptData.teleprompter_script
+        ? state.activeScriptData.teleprompter_script
+        : toLiveTeleprompterText(val);
+    document.getElementById('script-teleprompter-view').innerHTML = formatTeleprompterHtml(tpText);
+  });
+
   // Copy button
   document.getElementById('copy-script-btn').addEventListener('click', async () => {
     let textToCopy = document.getElementById('script-full-editor').value;
-    if (state.activeVariant === 'teleprompter' && state.activeScriptData) {
-      textToCopy = state.activeScriptData.teleprompter_script;
+    if (state.activeVariant === 'teleprompter') {
+      textToCopy =
+        isFullEditorDirty() || !state.activeScriptData
+          ? toLiveTeleprompterText(textToCopy)
+          : state.activeScriptData.teleprompter_script;
     } else if (state.activeVariant === 'hook' && state.activeScriptData) {
       textToCopy = state.activeScriptData.short_hook_script;
     }
@@ -509,7 +580,9 @@ async function loadOralScriptsList() {
 
   container.querySelectorAll('[data-script-path]').forEach((row) => {
     row.addEventListener('click', async () => {
+      const seq = ++state.scriptLoadSeq;
       const doc = await api(`/api/oral/script?path=${encodeURIComponent(row.dataset.scriptPath)}`);
+      if (seq !== state.scriptLoadSeq) return;
       renderActiveScript({
         rel_path: doc.rel_path,
         topic: doc.meta.topic || doc.rel_path,
@@ -598,13 +671,13 @@ function initTeleprompter() {
   };
 
   document.getElementById('open-teleprompter-btn').addEventListener('click', () => {
-    const raw =
-      (state.activeScriptData && state.activeScriptData.teleprompter_script) ||
-      document.getElementById('script-full-editor').value.trim();
+    const { raw, label } = resolveTeleprompterPayload();
     if (!raw) {
       toast('请先生成或输入一篇口播稿再打开提词器');
       return;
     }
+    const titleEl = document.getElementById('tp-title');
+    if (titleEl) titleEl.textContent = label;
     content.innerHTML = formatTeleprompterHtml(raw);
     modal.classList.remove('hidden');
     stage.scrollTop = 0;
