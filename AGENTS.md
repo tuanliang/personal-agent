@@ -20,8 +20,8 @@
 根据用户意图自动读取并遵循 `vault/skills/` 下的对应 `SKILL.md`：
 
 - **口播声纹提取 / 5 分钟口播起草 / 改稿 Diff 进化**
-  → 先读 `vault/writing/AGENTS.md`、`vault/skills/oral-script-writer/SKILL.md`、`vault/craft/voice/my-oral-style.md` 与 `vault/craft/voice/golden-pairs.md`。
-  → 起草前先检索 `vault/ideas/topics.md`、`vault/reflections/principles.md` 与 `vault/sources/` 中的既有观点；完整稿件输出至 `vault/writing/scripts/YYYYMMDD-<slug>.md`（同步包含：轻量确认卡、自然原声逐字稿、提词器气口重音版、30 秒短视频钩子版、去 AI 味与时长自检报告）。
+ → 先读 `vault/writing/AGENTS.md`、`vault/skills/oral-script-writer/SKILL.md`、`vault/craft/voice/my-oral-style.md` 与 `vault/craft/voice/golden-pairs.md`。
+ → **起草前必读本地素材正文（硬性流程）**：先检索 `vault/ideas/topics.md`、`vault/reflections/principles.md` 与 `vault/sources/articles/`，**严禁只扫文件名，必须真正精读 2~3 篇最相关本地逐字稿/文章正文**，从中提炼至少 2 个不烂大街的真洞察或具体细节，彻底内化成十一逢的第一人称活人口语（正文不报播客/文章名，仅在 frontmatter `wiki_refs` 记录引用）。完整稿件输出至 `vault/writing/scripts/YYYYMMDD-<slug>.md`（同步包含：轻量确认卡、自然原声逐字稿、提词器气口重音版、30 秒短视频钩子版、去 AI 味与时长自检报告）。
 - **外部文章四步深加工入库 / 双链知识检索 / 月度体检**
   → 读 `vault/skills/wiki-ops/SKILL.md`；新素材入库至 `vault/sources/articles/` 并更新 `vault/memory/wiki/index.md` 双向链接。
 - **日常生活减负 / 纠结二选一 / 用自己的话自我提醒**
